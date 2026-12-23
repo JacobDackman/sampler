@@ -6,7 +6,7 @@ import { JobError, run } from '../lib/engine.ts'
 import { sample } from '../lib/samples.ts'
 import { saveFrame } from '../lib/save.ts'
 import { gridOf } from '../lib/store.ts'
-import { useSpeaker } from '../lib/voice.ts'
+import { usePlayLabel, useSpeaker } from '../lib/voice.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { useTheme } from '../ui/theme.ts'
 
@@ -136,6 +136,7 @@ const LOST: Record<string, string> = {
 function Look({ photo, onAgain }: { photo: Photo; onAgain: () => void }) {
   const [state, setState] = useState<State>({ is: 'reading' })
   const speaker = useSpeaker()
+  const label = usePlayLabel(speaker)
   const needle = useRef<SVGLineElement>(null)
   const { width: W, height: H } = photo
 
@@ -200,7 +201,7 @@ function Look({ photo, onAgain }: { photo: Photo; onAgain: () => void }) {
             </p>
             <div className="row">
               <button type="button" className="big" onClick={say}>
-                <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : 'Hear it'}
+                <Icon name={speaker.playing ? 'stop' : 'play'} /> {label('Hear it')}
               </button>
             </div>
           </>

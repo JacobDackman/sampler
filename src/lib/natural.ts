@@ -1,6 +1,5 @@
 /** Loads and runs the natural player's two networks, inside the worker. */
 import * as ort from 'onnxruntime-web/wasm'
-import wasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 import { FEATURES, NATURAL_RATE, NOISE, describe, framesOf, holdTo, noiseFor, toSound } from '../engine/natural.ts'
 import { RATE, decodeVoice, type VoiceGrid } from '../engine/voice.ts'
 
@@ -10,14 +9,21 @@ export interface Sound {
 }
 
 /** Bump this when a file in public/player changes. */
-const VERSION = '1'
-const FILES = [`/player/shape.onnx?${VERSION}`, `/player/vocos.onnx?${VERSION}`, wasm]
+const VERSION = '2'
+const FILES = ['shape', 'vocos', 'runtime'].map((f) => `/player/${f}.gz?${VERSION}`)
 const BYTES = __PLAYER_BYTES__
 
 type Nets = { shape: ort.InferenceSession; vocos: ort.InferenceSession }
 let nets: Promise<Nets> | null = null
 
-async function load(onShare: (share: number) => void): Promise<Nets> {
+async function unpack(b: Blob): Promise<ArrayBuffer> {
+  const [a, c] = new Uint8Array(await b.slice(0, 2).arrayBuffer())
+  // Some servers unpack .gz files on the way.
+  if (a !== 0x1f || c !== 0x8b) return b.arrayBuffer()
+  return new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
+async function load(onShare: (share: number) => void, off: AbortController): Promise<Nets> {
   const shelf = await caches.open('player').catch(() => null)
   const got = FILES.map(() => 0)
   const parts = await Promise.all(
@@ -25,9 +31,9 @@ async function load(onShare: (share: number) => void): Promise<Nets> {
       const kept = await shelf?.match(url)
       if (kept) {
         got[i] = BYTES[i]
-        return kept.arrayBuffer()
+        return unpack(await kept.blob())
       }
-      const r = await fetch(url)
+      const r = await fetch(url, { signal: off.signal })
       if (!r.ok || !r.body) throw new Error(`${url} did not load`)
       const chunks: Uint8Array<ArrayBuffer>[] = []
       const reader = r.body.getReader()
@@ -40,7 +46,7 @@ async function load(onShare: (share: number) => void): Promise<Nets> {
       }
       const blob = new Blob(chunks)
       await shelf?.put(url, new Response(blob)).catch(() => {})
-      return blob.arrayBuffer()
+      return unpack(blob)
     }),
   )
   // Drop files of earlier versions.
@@ -55,9 +61,12 @@ async function load(onShare: (share: number) => void): Promise<Nets> {
 }
 
 /** Fetch the player ahead of time. Failing is fine: the plain one still works. */
-export function ready(onShare: (share: number) => void): Promise<Nets> {
-  nets ??= load(onShare).catch((e) => {
+export function ready(onShare: (share: number | null) => void): Promise<Nets> {
+  const off = new AbortController()
+  nets ??= load(onShare, off).catch((e) => {
     nets = null
+    off.abort()
+    onShare(null)
     throw e
   })
   return nets
@@ -65,7 +74,7 @@ export function ready(onShare: (share: number) => void): Promise<Nets> {
 
 export const speakPlain = (g: VoiceGrid): Sound => ({ samples: decodeVoice(g), rate: RATE })
 
-export async function speak(g: VoiceGrid, onShare: (share: number) => void): Promise<Sound> {
+export async function speak(g: VoiceGrid, onShare: (share: number | null) => void): Promise<Sound> {
   let n: Nets
   try {
     n = await ready(onShare)

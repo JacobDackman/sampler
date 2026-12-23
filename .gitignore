@@ -2,6 +2,8 @@ node_modules
 dist
 .DS_Store
 *.log
+# Made by vite.config.ts
+public/player/runtime.gz
 
 .secrets/
 /amplify.local.json

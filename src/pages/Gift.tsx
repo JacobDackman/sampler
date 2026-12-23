@@ -4,7 +4,7 @@ import { GiftError, seeGift, takeStrip, type GiftTrouble, type OpenGift } from '
 import { countSpan, hoursFor, stripSpan } from '../lib/progress.ts'
 import { doneOf, findGift, gridOf, packDone, packGrid, putGift } from '../lib/store.ts'
 import { savePdf } from '../lib/save.ts'
-import { useSpeaker } from '../lib/voice.ts'
+import { usePlayLabel, useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Desk } from '../ui/Desk.tsx'
 import { Icon } from '../ui/Icon.tsx'
@@ -81,6 +81,7 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
   const [stuck, setStuck] = useState('')
   const head = useRef<HTMLDivElement>(null)
   const speaker = useSpeaker()
+  const says = usePlayLabel(speaker)
   const piece = useMemo(() => layPiece(grid), [grid])
   const total = label.counts.reduce((a, b) => a + b, 0)
   const [h0, h1] = hoursFor(total)
@@ -158,7 +159,7 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
               className="big"
               onClick={() => (speaker.playing ? speaker.hush() : void speaker.say(grid, onHead))}
             >
-              <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : `Hear ${label.from}`}
+              <Icon name={speaker.playing ? 'stop' : 'play'} /> {says(`Hear ${label.from}`)}
             </button>
           </div>
         ) : null}

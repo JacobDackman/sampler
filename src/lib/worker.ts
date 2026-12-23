@@ -15,7 +15,7 @@ export interface ClothJob {
   done?: Uint8Array
 }
 
-const onShare = (share: number) => postMessage({ share })
+const onShare = (share: number | null) => postMessage({ share })
 
 const jobs = {
   encode: (x: Float32Array) => encodeVoice(x),

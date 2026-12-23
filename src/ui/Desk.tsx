@@ -4,7 +4,7 @@ import { threadSet } from '../engine/threads.ts'
 import type { VoiceGrid } from '../engine/voice.ts'
 import { countSpan, heardUntil, markSpan, stitchedVoice, stripSpan } from '../lib/progress.ts'
 import { STRIP_SECONDS } from '../lib/trim.ts'
-import { useSpeaker } from '../lib/voice.ts'
+import { usePlayLabel, useSpeaker } from '../lib/voice.ts'
 import { Chart } from './Chart.tsx'
 import { Icon } from './Icon.tsx'
 import { Symbol } from './Threads.tsx'
@@ -43,6 +43,7 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
     if (work.current && work.current.getBoundingClientRect().top < 0) work.current.scrollIntoView({ block: 'start' })
   }, [at, open])
   const speaker = useSpeaker()
+  const label = usePlayLabel(speaker)
   const soFar = useMemo(() => stitchedVoice(grid, done), [grid, done])
   const until = heardUntil(soFar)
   const span = useMemo(() => stripSpan(at, strips), [at, strips])
@@ -58,7 +59,7 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
     void speaker.say({ cols, cells, melody: soFar.melody.slice(0, cols) }, onHead)
   }
 
-  const playing = speaker.playing ? 'Stop' : until ? 'Hear it so far' : 'Nothing to hear yet'
+  const playing = label(until ? 'Hear it so far' : 'Nothing to hear yet')
   return (
     <section className="desk" aria-label={`Strip ${at + 1} of ${strips}`} ref={work} tabIndex={-1}>
       <ol className="strips">

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import * as ort from 'onnxruntime-web/wasm'
 import { beforeAll, describe as group, expect, test } from 'vitest'
 import { FEATURES, NATURAL_RATE, NOISE, describe, framesOf, holdTo, noiseFor, toSound } from '../src/engine/natural.ts'
@@ -10,8 +11,8 @@ let shape: ort.InferenceSession
 let vocos: ort.InferenceSession
 beforeAll(async () => {
   ort.env.wasm.numThreads = 1
-  shape = await ort.InferenceSession.create(readFileSync('public/player/shape.onnx'))
-  vocos = await ort.InferenceSession.create(readFileSync('public/player/vocos.onnx'))
+  shape = await ort.InferenceSession.create(gunzipSync(readFileSync('public/player/shape.gz')))
+  vocos = await ort.InferenceSession.create(gunzipSync(readFileSync('public/player/vocos.gz')))
 })
 
 async function speak(g: VoiceGrid): Promise<Float32Array> {

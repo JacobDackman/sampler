@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RATE, SPEC, type VoiceGrid } from '../engine/voice.ts'
 import { audio, play, toSamples, type Playing } from './audio.ts'
-import { run } from './engine.ts'
+import { run, useShare } from './engine.ts'
 
 let current: Playing | null = null
 let turn = 0
@@ -28,6 +28,13 @@ const load = (url: string) => {
     files.set(url, f)
   }
   return f
+}
+
+/** What a play button says: the wait for the player, if there is one, or the way to stop. */
+export function usePlayLabel(s: Speaker): (idle: string) => string {
+  const share = useShare()
+  return (idle) =>
+    s.waiting && share !== null && share < 1 ? `Fetching the voice, ${Math.floor(share * 100)}%` : s.playing ? 'Stop' : idle
 }
 
 export function useSpeaker(): Speaker {

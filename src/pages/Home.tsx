@@ -5,7 +5,7 @@ import { markSpan, stitchedVoice, stripSpan } from '../lib/progress.ts'
 import { SAMPLES, sample } from '../lib/samples.ts'
 import { gridOf, useShelf } from '../lib/store.ts'
 import { STRIP_SECONDS } from '../lib/trim.ts'
-import { useSpeaker } from '../lib/voice.ts'
+import { usePlayLabel, useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Link } from '../ui/route.tsx'
@@ -18,6 +18,7 @@ export function Home() {
   const grid = useMemo(() => gridOf(s), [s])
   const head = useRef<HTMLDivElement>(null)
   const speaker = useSpeaker()
+  const label = usePlayLabel(speaker)
   const { pieces } = useShelf()
   const say = (g = grid) => (speaker.playing ? speaker.hush() : void speaker.say(g, (c) => moveHead(head.current, c, g.cols)))
 
@@ -34,7 +35,7 @@ export function Home() {
         <div className="hero-bar">
           <button type="button" className="patch" onClick={() => say()}>
             <Icon name={speaker.playing ? 'stop' : 'play'} size={28} />
-            {speaker.playing ? 'Stop' : 'Hear these stitches'}
+            {label('Hear these stitches')}
           </button>
           <div className="hero-pick" role="group" aria-label="Other pieces">
             {SAMPLES.map((o) => (
@@ -163,6 +164,7 @@ function SewDemo() {
   }, [piece, sewn, strips])
   const head = useRef<HTMLDivElement>(null)
   const speaker = useSpeaker()
+  const label = usePlayLabel(speaker)
   const hear = () => {
     if (speaker.playing) return speaker.hush()
     void speaker.say(stitchedVoice(grid, done), (c) => moveHead(head.current, c > sewn * STRIP ? -1 : c, grid.cols))
@@ -190,7 +192,7 @@ function SewDemo() {
       />
       <button type="button" className="big" onClick={hear} disabled={!sewn}>
         <Icon name={speaker.playing ? 'stop' : 'play'} />
-        {speaker.playing ? 'Stop' : sewn ? `Hear ${(sewn * STRIP_SECONDS).toFixed(2)} seconds of it` : 'Nothing to hear yet'}
+        {label(sewn ? `Hear ${(sewn * STRIP_SECONDS).toFixed(2)} seconds of it` : 'Nothing to hear yet')}
       </button>
     </div>
   )

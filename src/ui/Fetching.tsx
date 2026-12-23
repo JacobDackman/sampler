@@ -7,8 +7,11 @@ export function Fetching() {
   useEffect(() => {
     const link = (navigator as { connection?: { saveData?: boolean } }).connection
     if (link?.saveData) return
-    const t = setTimeout(() => void run('warm', null).catch(() => {}), 1200)
-    return () => clearTimeout(t)
+    // After the page itself, so neither slows the other down.
+    const go = () => void run('warm', null).catch(() => {})
+    if (document.readyState === 'complete') return go()
+    window.addEventListener('load', go, { once: true })
+    return () => window.removeEventListener('load', go)
   }, [])
   if (share === null || share >= 1) return null
   return (
