@@ -57,8 +57,8 @@ export function Home() {
         <h1>Stitch a voice. Then hear it again.</h1>
         <div>
           <p className="lead">
-            Say a few words and get a cross-stitch chart of them. When the cloth is finished, point a phone at it and it
-            speaks. No recording is kept anywhere. The stitches are the sound.
+            Say a few words and they turn into cross-stitch. Print them to frame tonight, or sew them by hand. Point a
+            phone at either and it speaks. No recording is kept anywhere. The stitches are the sound.
           </p>
           <div className="row">
             <Link to="/make" className="big">
@@ -89,9 +89,29 @@ export function Home() {
 
       <div className="page tale">
         <section>
+          <img
+            className="sheet"
+            src="/photos/page.jpg"
+            alt="A printed page: a cross-stitched voice with the title “Who is this?”"
+            loading="lazy"
+            width="1320"
+            height="1020"
+          />
+          <div>
+            <h2>On the wall tonight</h2>
+            <p>
+              One page, ready to frame or mail. It gives the title and keeps the words to itself. Whoever gets it
+              photographs it, and hears you.
+            </p>
+            <Link to="/make" className="big ghost">
+              Make a page
+            </Link>
+          </div>
+        </section>
+        <section>
           <SewDemo />
           <div>
-            <h2>It fills in as you sew</h2>
+            <h2>Or sew it, and it fills in</h2>
             <p>
               Slide to sew. Every column is a fortieth of a second, so the voice arrives with the thread: first a breath,
               then a word, then the sentence. Miss a few stitches and it still talks.
@@ -116,8 +136,8 @@ export function Home() {
           <div>
             <h2>Read by eye, not by lookup</h2>
             <p>
-              A phone finds the border, counts its teeth, straightens the cloth and turns each stitch back into sound.
-              Nothing is matched against a database, so no service has to outlive the cloth.
+              The app finds the border, counts its teeth, straightens the cloth and turns each stitch back into sound.
+              Nothing is matched against a database, so no service has to outlive the page or the cloth.
             </p>
             <Link to="/hear#mistakes" className="big ghost">
               Try it with this picture

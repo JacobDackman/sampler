@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { STRIP, layPiece } from '../engine/layout.ts'
 import { GiftError, leaveGift, linkOf, watchGift, withdrawGift, type GiftKeys, type Progress } from '../lib/gifts.ts'
 import { threadCounts } from '../lib/progress.ts'
-import { savePdf } from '../lib/save.ts'
+import { saveFrame, savePdf } from '../lib/save.ts'
 import { doneOf, dropPiece, editPiece, gridOf, packDone, useShelf, type SavedPiece } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
@@ -39,9 +39,9 @@ function Kept({ p }: { p: SavedPiece }) {
   const speaker = useSpeaker()
   const onHead = (c: number) => moveHead(head.current, c, grid.cols)
 
-  const print = () => {
+  const print = (what: typeof saveFrame) => () => {
     setTrouble('')
-    savePdf(p.title, piece, p.set).catch(() => setTrouble('The chart could not be made into a PDF. Please try again.'))
+    what(p.title, piece, p.set).catch(() => setTrouble('The chart could not be made into a PDF. Please try again.'))
   }
   return (
     <>
@@ -72,8 +72,11 @@ function Kept({ p }: { p: SavedPiece }) {
           >
             <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : 'Hear it finished'}
           </button>
-          <button type="button" className="big ghost" onClick={print}>
-            <Icon name="print" /> Get the chart (PDF)
+          <button type="button" className="big ghost" onClick={print(saveFrame)}>
+            <Icon name="print" /> Print it to frame
+          </button>
+          <button type="button" className="big ghost" onClick={print(savePdf)}>
+            <Icon name="needle" /> Get the sewing chart
           </button>
           <Link to="/hear" className="big ghost">
             <Icon name="photo" /> Hear it from a photo

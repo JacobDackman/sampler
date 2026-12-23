@@ -2,7 +2,7 @@
 
 Stitch a voice, then hear it again.
 
-Say a few words. Sampler turns them into a cross-stitch chart. When the cloth is finished, photograph it and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
+Say a few words and Sampler turns them into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph either one and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
 ![A stitched voice on a table](docs/images/flat.jpg)
 
@@ -10,9 +10,11 @@ Say a few words. Sampler turns them into a cross-stitch chart. When the cloth is
 
 ## What you can do with it
 
-- **Make a piece.** Record up to four seconds, or open a sound file. Trim it, choose threads, and get a printable PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
+- **Make a piece.** Record up to four seconds, or open a sound file. Trim it and choose threads.
+- **Print it to frame.** One page with the picture and a title. The words stay a secret until someone photographs it.
+- **Sew it.** A PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
 - **Hear it grow.** Tick stitches off as you sew and play the piece at any point. It says only what is stitched.
-- **Hear it from a photo.** The reader finds the border, counts its teeth, follows bent cloth, divides out the light and names every stitch.
+- **Hear it from a photo.** The reader finds the border, counts its teeth, follows bent cloth or paper, divides out the light and names every stitch.
 - **Send it sealed.** The chart opens one strip at a time, each after the last is sewn. The person sewing finds out what you said by making it.
 
 ## How a voice fits in cloth

@@ -4,7 +4,7 @@ import { cornersOf, homography, project, type Point, type Quad, type Reading } f
 import { SPEC } from '../engine/voice.ts'
 import { JobError, run } from '../lib/engine.ts'
 import { sample } from '../lib/samples.ts'
-import { savePdf } from '../lib/save.ts'
+import { saveFrame } from '../lib/save.ts'
 import { gridOf } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Icon } from '../ui/Icon.tsx'
@@ -75,17 +75,17 @@ export function Hear() {
   const print = () => {
     setTrouble('')
     const s = sample('mother')
-    savePdf('A page to photograph', layPiece(gridOf(s)), s.set).catch(() =>
+    saveFrame('Who is this?', layPiece(gridOf(s)), s.set).catch(() =>
       setTrouble('The page could not be made into a PDF. Please try again.'),
     )
   }
   if (photo) return <Look key={photo.url} photo={photo} onAgain={() => setPhoto(null)} />
   return (
     <div className="page hear">
-      <h1>Let the cloth speak</h1>
+      <h1>Let it speak</h1>
       <p className="lead">
-        Lay the piece flat, get the whole border in the picture, and fill the frame with it. Daylight from the side is
-        best. The photo is read on this device and goes nowhere.
+        Cloth or paper, lay it flat, get the whole border in the picture, and fill the frame with it. Daylight from the
+        side is best. The photo is read on this device and goes nowhere.
       </p>
       <div className="row">
         <label className="big file">
@@ -97,7 +97,7 @@ export function Hear() {
         {trouble}
       </p>
       <h2>Nothing sewn yet? Use paper</h2>
-      <p>Print this chart, or any of your own, and photograph the picture on its first page.</p>
+      <p>Print this page, or one of your own, and photograph it. The words on it won’t tell you what it says.</p>
       <div className="row">
         <button type="button" className="big ghost" onClick={print}>
           <Icon name="print" /> Get a page to print

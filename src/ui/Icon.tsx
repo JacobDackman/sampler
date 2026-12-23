@@ -5,6 +5,7 @@ const ART = {
   mic: ['..xxx..', '..xxx..', '..xxx..', 'x.xxx.x', 'x..x..x', '.xxxxx.', '...x...'],
   photo: ['..xxx..', 'xxxxxxx', 'xx...xx', 'xx.x.xx', 'xx...xx', 'xxxxxxx', '.......'],
   print: ['.xxxxx.', '.x...x.', 'xxxxxxx', 'xxxxx.x', 'xxxxxxx', '.x...x.', '.xxxxx.'],
+  needle: ['.....xx', '....x.x', '....xx.', '...x...', '..x....', '.x.....', 'x......'],
   gift: ['.xx.xx.', '..xxx..', 'xxxxxxx', 'x..x..x', 'xxxxxxx', 'x..x..x', 'xxxxxxx'],
   lock: ['..xxx..', '.x...x.', '.x...x.', 'xxxxxxx', 'xxx.xxx', 'xxx.xxx', 'xxxxxxx'],
   done: ['.......', '......x', '.....xx', 'x...xx.', 'xx.xx..', '.xxx...', '..x....'],

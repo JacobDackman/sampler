@@ -1,4 +1,4 @@
-/** The printed chart: one page to shop and plan from, then the chart itself. */
+/** Two things to print: a page to frame, and the chart to sew from. */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { drawWeave } from '../engine/cloth.ts'
 import { GUTTER, HEIGHT, STRIP, type Piece } from '../engine/layout.ts'
@@ -22,6 +22,12 @@ async function writeTitle(doc: PDFDocument, p: PDFPage, s: string, f: PDFFont, y
   const known = new Set(f.getCharacterSet())
   if ([...s].every((c) => known.has(c.codePointAt(0)!)))
     return p.drawText(s, { x: M, y, size: Math.min(size, (size * (W - 2 * M)) / f.widthOfTextAtSize(s, size)), font: f, color: INK })
+  await drawnText(doc, p, s, y, size, W - 2 * M)
+}
+
+/** Text in the site's own typeface, as a picture. Knows every script the browser does. */
+async function drawnText(doc: PDFDocument, p: PDFPage, s: string, y: number, size: number, room: number) {
+  await document.fonts.load('700 96px "Familjen Grotesk Variable"', s)
   const c = document.createElement('canvas')
   const g = c.getContext('2d')!
   const type = '700 96px "Familjen Grotesk Variable", system-ui, sans-serif'
@@ -32,7 +38,7 @@ async function writeTitle(doc: PDFDocument, p: PDFPage, s: string, f: PDFFont, y
   g.fillStyle = '#0f141c'
   g.fillText(s, 0, 100)
   const png = await doc.embedPng(c.toDataURL('image/png'))
-  const k = Math.min(size / 96, (W - 2 * M) / c.width)
+  const k = Math.min(size / 96, room / c.width)
   p.drawImage(png, { x: M, y: y - 36 * k, width: c.width * k, height: c.height * k })
 }
 
@@ -49,25 +55,46 @@ function symbol(p: PDFPage, thread: number, c: number[], x: number, y: number, s
   }
 }
 
-/** The finished piece, on cloth that carries on until the picture is at least `ratio` times as wide as it is high. */
-async function clothJpg(piece: Piece, set: string, ratio: number): Promise<ArrayBuffer> {
+/** The finished piece, on cloth that carries on until the picture is about `ratio` times as wide as it is high. */
+async function clothJpg(piece: Piece, set: string, ratio: number, taller = false): Promise<ArrayBuffer> {
   const cell = 10
   const pic = await run('cloth', { piece, set, cell, margin: 3 })
   const weave = drawWeave(cell)
   const tile = document.createElement('canvas')
   tile.width = tile.height = cell
   tile.getContext('2d')!.putImageData(new ImageData(weave.data as Uint8ClampedArray<ArrayBuffer>, cell, cell), 0, 0)
-  const spare = Math.max(0, Math.ceil((pic.height * ratio - pic.width) / cell / 2)) * cell
+  const more = (px: number) => Math.max(0, Math.round(px / cell / 2)) * cell
+  const beside = more(pic.height * ratio - pic.width)
+  const above = taller ? more(pic.width / ratio - pic.height) : 0
   const c = document.createElement('canvas')
-  c.width = pic.width + 2 * spare
-  c.height = pic.height
+  c.width = pic.width + 2 * beside
+  c.height = pic.height + 2 * above
   const g = c.getContext('2d')!
   g.fillStyle = g.createPattern(tile, 'repeat')!
   g.fillRect(0, 0, c.width, c.height)
-  g.putImageData(new ImageData(pic.data as Uint8ClampedArray<ArrayBuffer>, pic.width, pic.height), spare, 0)
+  g.putImageData(new ImageData(pic.data as Uint8ClampedArray<ArrayBuffer>, pic.width, pic.height), beside, above)
   const blob = await new Promise<Blob | null>((yes) => c.toBlob(yes, 'image/jpeg', 0.9))
   if (!blob) throw new Error('no picture')
   return blob.arrayBuffer()
+}
+
+/** One page to put on a wall or in the post. It speaks as printed, and the caption does not give the words away. */
+export async function framePdf(title: string, piece: Piece, set: string, site: string): Promise<Uint8Array<ArrayBuffer>> {
+  const doc = await PDFDocument.create()
+  doc.setTitle(title)
+  doc.setCreator('Sampler')
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  const p = doc.addPage([W, H])
+  const tall = 468
+  const pic = await doc.embedJpg(await clothJpg(piece, set, (W - 2 * M) / tall, true))
+  p.drawImage(pic, { x: M, y: H - M - tall, width: W - 2 * M, height: tall })
+  const y = M + 14
+  await drawnText(doc, p, title, y, 26, 400)
+  const lines = ['This is a voice. To hear it, photograph', `the whole picture at ${site}/hear`]
+  lines.forEach((l, i) =>
+    p.drawText(l, { x: W - M - font.widthOfTextAtSize(l, 10.5), y: y + 13 - i * 15, size: 10.5, font, color: INK }),
+  )
+  return (await doc.save()) as Uint8Array<ArrayBuffer>
 }
 
 /** `open` limits the chart to the first strips of a gift that is still partly sealed. */
