@@ -1,0 +1,83 @@
+# Sampler
+
+Stitch a voice, then hear it again.
+
+Say a few words. Sampler turns them into a cross-stitch chart. When the cloth is finished, photograph it and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
+
+![A stitched voice on a table](docs/images/flat.jpg)
+
+*A computer-made picture of a finished piece, used to test the photo reader. It says "Mother dear, father, do you hear me?"*
+
+## What you can do with it
+
+- **Make a piece.** Record up to four seconds, or open a sound file. Trim it, choose threads, and get a printable PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
+- **Hear it grow.** Tick stitches off as you sew and play the piece at any point. It says only what is stitched.
+- **Hear it from a photo.** The reader finds the border, counts its teeth, follows bent cloth, divides out the light and names every stitch.
+- **Send it sealed.** The chart opens one strip at a time, each after the last is sewn. The person sewing finds out what you said by making it.
+
+## How a voice fits in cloth
+
+Each column is 25 ms. In the large panel, 32 rows are 32 bands of pitch and the four shades are loudness. The line below is the melody of the speech. Playing it back means making a buzz at that melody and shaping it the way the panel says a mouth did.
+
+The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to outlive this app.
+
+## How well it works
+
+114 clips of two to four seconds, by 40 readers in LibriSpeech test-clean, none used while building it. A speech recogniser (faster-whisper, `base.en`) transcribed each version.
+
+| Version | Words wrong |
+|---|---|
+| Original recordings | 7.6% |
+| Played from the chart | 15.3% |
+| Read from a photo, with 2% of voice stitches sewn wrong | 16.7% |
+
+The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
+
+## What came before
+
+Waveform art with a "play" app is common; the ones we looked at recognise the picture and stream a stored recording. A [2026 Drexel thesis](https://researchdiscovery.drexel.edu/esploro/outputs/graduate/Algorithmic-garments-encoding-and-scanning-musical/991022193194004721) embroidered musical patterns and played them from a webcam, as notes. We have not found an earlier piece of hand-sewable cloth that holds a spoken sentence and gives it back.
+
+## Built on AWS Amplify
+
+- **Hosting:** a static Vite and React app. `amplify.jsonc` sets the build and `spa_fallback`, so a gift link works on a direct visit.
+- **Database:** Amplify's managed Postgres, for sealed gifts only. [One migration](migrations) holds the whole schema.
+- **Data API and client SDK:** the browser calls five database functions with the publishable key.
+
+There is no server code and there are no accounts. A link is the only permission. So both tables have row level security on, no policies and no grants, and five `security definer` functions are the only door. Each one checks a 128-bit token (stored as a hash), returns only what that token may see, and has an empty `search_path`.
+
+The strips are encrypted in the maker's browser with AES-GCM. The key is in the part of the link after `#`, which browsers do not send. The database has the strips but no key; the link has the key but no strips.
+
+Voices, charts, photos and progress never leave the browser.
+
+The app was built with the `aws-amplify` skill from the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws), installed with `aws agent-toolkit add-skill --skill-name aws-amplify`. See [docs/amplify-skill.md](docs/amplify-skill.md).
+
+## Run it
+
+You need Node 22.12 or newer, the AWS CLI, and Docker for the local database.
+
+```bash
+npm install
+aws amplifygen3 local run     # database and dev server together
+npm test                      # everything that needs no database
+AMPLIFY_BACKEND_URL=http://localhost:3001 AMPLIFY_BACKEND_PUBLISHABLE_KEY=hpk_v1.local npm test
+```
+
+`npm run dev` alone runs everything except sealed gifts.
+
+```bash
+aws amplifygen3 deploy -e preview
+```
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `src/engine/voice.ts` | Speech to stitches and back |
+| `src/engine/photo.ts` | Photo to stitches |
+| `src/engine/layout.ts` | Where everything sits on the cloth |
+| `src/lib/seal.ts`, `src/lib/gifts.ts` | Sealed gifts, browser side |
+| `migrations/` | Sealed gifts, database side |
+
+## Credits
+
+Sample voices: [LibriSpeech](https://www.openslr.org/12/) (Panayotov, Chen, Povey, Khudanpur), CC BY 4.0, from LibriVox readings of public-domain books. Typeface: Familjen Grotesk, OFL. Thread numbers refer to DMC stranded cotton; this project is not connected with DMC. Code: [MIT](LICENSE).
