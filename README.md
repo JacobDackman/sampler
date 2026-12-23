@@ -36,7 +36,7 @@ The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to o
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 
-Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first photo of a real screen: every word came back, but the voice sounded metallic and scratchy. The new one is smoother and loses about as many words.
+Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The new one is smoother and loses about as many words.
 
 The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
 

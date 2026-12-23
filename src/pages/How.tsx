@@ -58,7 +58,7 @@ export function How() {
 
         <h2>How well it works</h2>
         <p>
-          We took 154 short clips by 29 readers, none of them used while building it, played them to a speech recognizer
+          We took 213 short clips by 17 readers, none of them used while building it, played them to a speech recognizer
           (Whisper base.en) and counted the words it got wrong. The four samples on the first page are among the clearest
           we found, so expect a little less from yours.
         </p>
@@ -66,15 +66,15 @@ export function How() {
           <tbody>
             <tr>
               <th scope="row">The original recordings</th>
-              <td>9% wrong</td>
+              <td>5% wrong</td>
             </tr>
             <tr>
               <th scope="row">Straight from the chart</th>
-              <td>18% wrong</td>
+              <td>11% wrong</td>
             </tr>
             <tr>
               <th scope="row">From a photo, with one square in fifty sewn wrong</th>
-              <td>21% wrong</td>
+              <td>14% wrong</td>
             </tr>
           </tbody>
         </table>
@@ -98,7 +98,7 @@ export function How() {
         <h2>If this site is gone</h2>
         <p>
           The cloth does not need it. The rules for turning stitches into sound fit on one page. Print it, fold it, and tuck
-          it behind the frame. An AI agent given only that page wrote a player that is nearly as clear as this one.
+          it behind the frame. An AI agent given only that page wrote a player that works, though it loses a few more words than this one.
         </p>
         <details>
           <summary>The whole format</summary>
