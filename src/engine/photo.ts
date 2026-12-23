@@ -42,9 +42,16 @@ export interface Reading {
   clarity: number
 }
 
+export type PhotoTrouble = 'no-border' | 'no-teeth' | 'cut-off' | 'unclear'
+
+/** Good photos score above 0.9 even when the cloth is badly bent. Below this, it is a misreading. */
+const LEAST_CLEAR = 0.85
+/** Real sides score above 1. Accidental ones score below 0.5. */
+const LEAST_TEETH = 0.75
+
 export class PhotoError extends Error {
-  reason: 'no-border' | 'no-teeth'
-  constructor(reason: 'no-border' | 'no-teeth', message: string) {
+  reason: PhotoTrouble
+  constructor(reason: PhotoTrouble, message: string) {
     super(message)
     this.reason = reason
   }
@@ -1114,7 +1121,13 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
     if (a && b) wayUp[side] = a.keyOrder > b.keyOrder
   }
   const upright = Math.max(...tries.map((t) => t.keyOrder))
-  return tries.filter((t) => t.keyOrder > upright - 1).reduce((a, b) => (b.fit > a.fit ? b : a)).reading
+  // A piece with one side cut off still leaves something border-shaped, and any
+  // voice read from it would be nonsense. A side that is there has clear teeth.
+  const whole = tries.filter((t) => t.keyOrder > upright - 1 && t.weakest > LEAST_TEETH)
+  if (!whole.length) throw new PhotoError('cut-off', 'At least one side of the border is missing or covered.')
+  const { reading } = whole.reduce((a, b) => (b.fit > a.fit ? b : a))
+  if (reading.clarity < LEAST_CLEAR) throw new PhotoError('unclear', 'Most stitches do not match any thread in the key.')
+  return reading
 }
 
 /** The same mesh with the piece turned upside down. */
@@ -1136,6 +1149,8 @@ interface Try {
   reading: Reading
   /** Highest when the thread key runs light to dark. */
   keyOrder: number
+  /** Teeth score of the worst side. */
+  weakest: number
   /** How well the inside of the piece agrees with this width. */
   fit: number
 }
@@ -1228,12 +1243,14 @@ function readWith(light: Light, m: Mesh): Try {
   let keyOrder = 0
   for (let t = 1; t <= SHADES; t++) keyOrder += Math.sign(grey(key[t - 1]) - grey(key[t]) - 0.02)
   keyOrder += 1 - grey(key[DARKEST])
-  const border = Math.min(1, SIDES.reduce((s, k) => s + teeth(light, m, k).score, 0) / 4)
+  const sides = SIDES.map((k) => teeth(light, m, k).score)
+  const border = Math.min(1, sides.reduce((s, v) => s + v, 0) / 4)
   const quad = cornersOf(w).map(([x, y]) => m.at(x, y)) as Quad
   const clarity = clear / tints.length
   return {
     reading: { piece: { width: w, height: HEIGHT, cols, threads }, quad, border, clarity },
     keyOrder,
+    weakest: Math.min(...sides),
     fit: horizon + clarity,
   }
 }

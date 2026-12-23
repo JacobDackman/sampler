@@ -12,8 +12,6 @@ interface Props {
   onDone: (next: Uint8Array) => void
 }
 
-/** Columns shown either side of the strip, so you can see where you are. */
-const PEEK = 2
 
 /** One strip of the chart, big enough to stitch from. Tap a stitch to tick it off. */
 export function Chart({ piece, set, done, span, onDone }: Props) {
@@ -22,11 +20,14 @@ export function Chart({ piece, set, done, span, onDone }: Props) {
   const [wide, setWide] = useState(0)
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
   const drag = useRef<{ value: 0 | 1; next: Uint8Array; last: number } | null>(null)
-  const from = Math.max(0, span[0] - PEEK)
-  const to = Math.min(piece.width, span[1] + PEEK)
+  // Two columns either side show where you are. A phone has no room to spare for them.
+  const small = wide > 0 && wide < 440
+  const peek = small ? 0 : 2
+  const from = Math.max(0, span[0] - peek)
+  const to = Math.min(piece.width, span[1] + peek)
   const cols = to - from
-  const cell = wide ? Math.floor(Math.min(30, (wide - 34) / cols)) : 0
-  const left = 34
+  const left = small ? 22 : 34
+  const cell = wide ? Math.floor(Math.min(30, (wide - left - 1) / cols)) : 0
   const top = 20
   const threads = useMemo(() => threadSet(set).threads, [set])
 
@@ -74,15 +75,18 @@ export function Chart({ piece, set, done, span, onDone }: Props) {
     g.font = '12px "Familjen Grotesk Variable", sans-serif'
     g.textAlign = 'right'
     g.textBaseline = 'middle'
-    for (let y = 10; y <= HEIGHT; y += 10) g.fillText(String(y), left - 7, top + y * cell)
-    g.textAlign = 'center'
-    for (let x = from; x <= to; x++) if ((x - 6) % 10 === 0) g.fillText(String(x), left + (x - from) * cell, top - 9)
+    for (let y = 10; y <= HEIGHT; y += 10) g.fillText(String(y), left - 5, top + y * cell)
+    for (let x = from; x <= to; x++) {
+      if ((x - 6) % 10 !== 0) continue
+      g.textAlign = x === to ? 'right' : 'center'
+      g.fillText(String(x), left + (x - from) * cell, top - 9)
+    }
     if (cursor) {
       g.strokeStyle = '#000'
       g.lineWidth = 3
       g.strokeRect(left + (cursor.x - from) * cell, top + cursor.y * cell, cell + 1, cell + 1)
     }
-  }, [piece, done, span, cell, cols, from, to, threads, cursor])
+  }, [piece, done, span, cell, cols, from, to, left, threads, cursor])
 
   const at = (e: PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect()

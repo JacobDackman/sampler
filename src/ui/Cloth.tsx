@@ -87,9 +87,9 @@ export function Cloth({ grid, set, done, margin = 3, label, headRef, maxHeight, 
   return (
     <div className="cloth" ref={band} style={style}>
       <div
-        className="cloth-piece"
+        className={maxHeight ? 'cloth-piece capped' : 'cloth-piece'}
         ref={headRef}
-        style={{ aspectRatio: `${wide} / ${high}`, maxWidth: maxHeight && `calc(${maxHeight} * ${wide / high})` }}
+        style={{ aspectRatio: `${wide} / ${high}`, '--tall': maxHeight, '--wide': wide, '--high': high } as CSSProperties}
       >
         <canvas ref={canvas} role="img" aria-label={label} data-drawn={drawn} />
         <div

@@ -17,7 +17,7 @@ create table public.gifts (
   id           bigint generated always as identity primary key,
   open_hash    bytea not null unique check (octet_length(open_hash) = 32),
   maker_hash   bytea not null unique check (octet_length(maker_hash) = 32),
-  label        text not null check (octet_length(label) <= 2000),
+  label        text not null check (octet_length(label) <= 800),
   strips       smallint not null check (strips between 2 and 16),
   opened       smallint not null default 0,
   created_at   timestamptz not null default now(),
@@ -31,7 +31,7 @@ create index gifts_last_opened_idx on public.gifts (last_opened);
 create table public.gift_strips (
   gift_id bigint not null references public.gifts (id) on delete cascade,
   n       smallint not null check (n between 1 and 16),
-  locked  text not null check (octet_length(locked) between 40 and 1200),
+  locked  text not null check (octet_length(locked) between 40 and 500),
   primary key (gift_id, n)
 );
 
@@ -75,6 +75,10 @@ begin
 
   -- A ceiling on the whole site, so nobody can fill the free database in an afternoon.
   if (select count(*) from public.gifts where created_at > now() - interval '1 hour') >= 400 then
+    raise exception 'too_many_gifts' using errcode = '53400';
+  end if;
+  -- And a stop well short of the plan's 1 GB, which would pause the whole backend.
+  if pg_catalog.pg_total_relation_size('public.gift_strips'::regclass) > 600 * 1024 * 1024 then
     raise exception 'too_many_gifts' using errcode = '53400';
   end if;
 

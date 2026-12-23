@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { STRIP, layPiece } from '../engine/layout.ts'
 import { GiftError, leaveGift, linkOf, watchGift, withdrawGift, type GiftKeys, type Progress } from '../lib/gifts.ts'
 import { threadCounts } from '../lib/progress.ts'
+import { savePdf } from '../lib/save.ts'
 import { doneOf, dropPiece, editPiece, gridOf, packDone, useShelf, type SavedPiece } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
@@ -38,19 +39,9 @@ function Kept({ p }: { p: SavedPiece }) {
   const speaker = useSpeaker()
   const onHead = (c: number) => moveHead(head.current, c, grid.cols)
 
-  const print = async () => {
+  const print = () => {
     setTrouble('')
-    try {
-      const { chartPdf } = await import('../lib/pdf.ts')
-      const url = URL.createObjectURL(new Blob([await chartPdf(p.title, piece, p.set)], { type: 'application/pdf' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${p.title.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'sampler'}.pdf`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
-    } catch {
-      setTrouble('The chart could not be made into a PDF. Please try again.')
-    }
+    savePdf(p.title, piece, p.set).catch(() => setTrouble('The chart could not be made into a PDF. Please try again.'))
   }
   return (
     <>
@@ -187,8 +178,8 @@ function Send({ p, counts }: { p: SavedPiece; counts: number[] }) {
             <Icon name="lock" /> {busy ? 'Sealing' : 'Seal it and get a link'}
           </button>
           <p className="small">
-            It is locked in your browser before it is sent, and the key is only in the link. We cannot open it. Lose the
-            link and nobody can.
+            It is locked in your browser before it is sent, and the key is only in the link, so the site cannot open it.
+            You will see how many strips they have opened.
           </p>
         </form>
       )}
@@ -253,7 +244,11 @@ function Sent({ p, gift }: { p: SavedPiece; gift: GiftKeys }) {
           <Icon name={copied ? 'done' : 'gift'} /> {copied ? 'Copied' : 'Copy the link'}
         </button>
         <button type="button" className="quiet" onClick={takeBack}>
-          {sure ? 'Sure? The link will stop working' : 'Take it back'}
+          {!sure
+            ? 'Take it back'
+            : typeof progress === 'object' && progress?.opened
+              ? `Sure? ${gift.to} keeps ${progress.opened} of ${progress.strips} strips and can never open the rest`
+              : 'Sure? The link will stop working'}
         </button>
       </div>
     </>

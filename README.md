@@ -23,17 +23,21 @@ The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to o
 
 ## How well it works
 
-114 clips of two to four seconds, by 40 readers in LibriSpeech test-clean, none used while building it. A speech recogniser (faster-whisper, `base.en`) transcribed each version.
+129 clips of two to four seconds, by 34 readers in LibriSpeech test-clean. We had not used any of these clips while building the codec or the photo reader, though the same readers appear in the clips we did use. A speech recogniser (faster-whisper, `base.en`) transcribed each version.
 
 | Version | Words wrong |
 |---|---|
-| Original recordings | 7.6% |
-| Played from the chart | 15.3% |
-| Read from a photo, with 2% of voice stitches sewn wrong | 16.7% |
+| Original recordings | 6.4% |
+| Played from the chart | 13.9% |
+| Read from a photo, with sewing mistakes | 17.1% |
 
-The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
+The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
+
+The reader got the width of all 129 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
 
 ## What came before
+
+Around 1950 Franklin Cooper's Pattern Playback, at Haskins Laboratories, spoke from pictures of speech painted on a moving belt. Sampler is a descendant of that machine, and of the vocoder.
 
 Waveform art with a "play" app is common; the ones we looked at recognise the picture and stream a stored recording. A [2026 Drexel thesis](https://researchdiscovery.drexel.edu/esploro/outputs/graduate/Algorithmic-garments-encoding-and-scanning-musical/991022193194004721) embroidered musical patterns and played them from a webcam, as notes. We have not found an earlier piece of hand-sewable cloth that holds a spoken sentence and gives it back.
 
@@ -47,7 +51,9 @@ There is no server code and there are no accounts. A link is the only permission
 
 The strips are encrypted in the maker's browser with AES-GCM. The key is in the part of the link after `#`, which browsers do not send. The database has the strips but no key; the link has the key but no strips.
 
-Voices, charts, photos and progress never leave the browser.
+Recordings and photos never leave the browser. Charts and progress stay there too, unless you seal a gift: then the encrypted chart is uploaded, and the maker's link shows how many strips have been opened.
+
+A new gift is refused when 400 were left in the last hour or when the strips take up 600 MB, so nobody can fill the free database and pause it for everyone. Leaving a gift also sweeps out up to 50 that have gone two years without a strip being opened.
 
 The app was built with the `aws-amplify` skill from the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws), installed with `aws agent-toolkit add-skill --skill-name aws-amplify`. See [docs/amplify-skill.md](docs/amplify-skill.md).
 

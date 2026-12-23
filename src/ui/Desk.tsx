@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { STRIP, layPiece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
 import type { VoiceGrid } from '../engine/voice.ts'
@@ -34,6 +34,14 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
     const left = counts.findIndex((c) => c.done < c.all)
     return left < 0 ? Math.min(open, strips - 1) : left
   })
+  const work = useRef<HTMLElement>(null)
+  const here0 = useRef({ at, open })
+  useEffect(() => {
+    if (here0.current.at === at && here0.current.open === open) return
+    here0.current = { at, open }
+    work.current?.focus({ preventScroll: true })
+    if (work.current && work.current.getBoundingClientRect().top < 0) work.current.scrollIntoView({ block: 'start' })
+  }, [at, open])
   const speaker = useSpeaker()
   const soFar = useMemo(() => stitchedVoice(grid, done), [grid, done])
   const until = heardUntil(soFar)
@@ -51,7 +59,7 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
   }
 
   return (
-    <section className="desk" aria-label="Stitching">
+    <section className="desk" aria-label={`Strip ${at + 1} of ${strips}`} ref={work} tabIndex={-1}>
       <ol className="strips">
         {Array.from({ length: strips }, (_, n) => {
           const c = counts[n]

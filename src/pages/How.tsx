@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import format from '../../docs/FORMAT.md?raw'
 import { sample } from '../lib/samples.ts'
 import { gridOf } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
@@ -57,21 +58,22 @@ export function How() {
 
         <h2>How well it works</h2>
         <p>
-          We played 114 short clips by 40 readers, none used while building it, to a speech recogniser (Whisper base.en) and
-          counted the words it got wrong.
+          We took 129 short clips by 34 readers, none of them used while building it, played them to a speech recogniser
+          (Whisper base.en) and counted the words it got wrong. The four samples on the first page are among the clearest
+          we found, so expect a little less from yours.
         </p>
         <table className="results">
           <tbody>
             <tr>
               <th scope="row">The original recordings</th>
-              <td>8% wrong</td>
+              <td>6% wrong</td>
             </tr>
             <tr>
               <th scope="row">Straight from the chart</th>
-              <td>15% wrong</td>
+              <td>14% wrong</td>
             </tr>
             <tr>
-              <th scope="row">From a photo, with one stitch in fifty sewn wrong</th>
+              <th scope="row">From a photo, with one square in fifty sewn wrong</th>
               <td>17% wrong</td>
             </tr>
           </tbody>
@@ -89,13 +91,25 @@ export function How() {
         </p>
         <p>
           The honesty is the stitcher’s. Nothing stops someone from ticking off a strip they have not sewn, except wanting to
-          do it properly. Gifts nobody opens for two years are deleted.
+          do it properly. Opened strips are also kept in the stitcher’s own browser. The locked copies are cleared away once
+          a gift has gone two years without a strip being opened.
         </p>
 
         <h2>If this site is gone</h2>
         <p>
-          The cloth does not need it. The rules for turning stitches into sound fit on one page, FORMAT.md, kept with the
-          open code. Anyone can write a new reader from that page alone.
+          The cloth does not need it. The rules for turning stitches into sound fit on one page. Print it, fold it, and tuck
+          it behind the frame.
+        </p>
+        <details>
+          <summary>The whole format</summary>
+          <pre tabIndex={0}>{format}</pre>
+        </details>
+
+        <h2>Who did it first</h2>
+        <p>
+          Around 1950 Franklin Cooper’s Pattern Playback, at Haskins Laboratories, spoke from pictures of speech painted on
+          a moving belt. In 2026 a thesis at Drexel University played embroidered patterns as music through a webcam. We have
+          not found anyone who put a spoken sentence into hand-sewable stitches and read it back from a photo.
         </p>
       </div>
     </>

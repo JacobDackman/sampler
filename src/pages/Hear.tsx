@@ -111,6 +111,8 @@ export function Hear() {
 const LOST: Record<string, string> = {
   'no-border': 'No stitched border could be found in this picture.',
   'no-teeth': 'There is a shape here, but the little teeth along its border could not be counted.',
+  'cut-off': 'At least one side of the border is missing or covered.',
+  unclear: 'There is a border here, but most of the stitches inside do not match its colour key.',
   broken: 'Something went wrong while reading this picture.',
 }
 
@@ -173,11 +175,11 @@ function Look({ photo, onAgain }: { photo: Photo; onAgain: () => void }) {
         {state.is === 'reading' && <h1>Counting stitches</h1>}
         {reading && grid && (
           <>
-            <h1>{speaker.playing ? 'Speaking' : 'Found it'}</h1>
+            <h1>{speaker.playing ? 'Speaking' : reading.clarity < 0.92 ? 'Found it, roughly' : 'Found it'}</h1>
             <p>
               {reading.piece.width} by {reading.piece.height} stitches, {((grid.cols * SPEC.columnMs) / 1000).toFixed(2)}{' '}
               seconds of voice. {Math.round(reading.clarity * 100)}% of the stitches were easy to tell apart
-              {reading.clarity < 0.85 ? ', so some words may be rough. A flatter, brighter photo would help.' : '.'}
+              {reading.clarity < 0.92 ? ', so some words may be rough. A flatter, brighter photo would help.' : '.'}
             </p>
             <div className="row">
               <button type="button" className="big" onClick={say}>

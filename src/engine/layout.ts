@@ -57,7 +57,7 @@ export function keyBlocks(cols: number): KeyBlock[] {
 /** Is there a tooth at position i along a side that is n stitches long? */
 export function isTooth(i: number, n: number): boolean {
   if (i < 2 || i > n - 3) return false
-  // Counted from both ends, so the middle of every side is marked.
+  // Counted from both ends, so the middle of an even side is marked by two alike.
   return Math.min(i, n - 1 - i) % 2 === 0
 }
 

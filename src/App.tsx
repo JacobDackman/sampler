@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useShelf } from './lib/store.ts'
 import { Gift } from './pages/Gift.tsx'
 import { Hear } from './pages/Hear.tsx'
 import { Home } from './pages/Home.tsx'
@@ -17,9 +18,17 @@ const TITLES: Record<string, string> = {
 export function App() {
   const path = usePath()
   const [, a, b] = path.split('/')
+  const { pieces } = useShelf()
+  const first = useRef(true)
   useEffect(() => {
-    document.title = TITLES[path] ?? (a === 'g' ? 'A sealed voice · Sampler' : 'Sampler')
-  }, [path, a])
+    const piece = a === 'piece' && pieces.find((p) => p.id === b)
+    document.title = TITLES[path] ?? (a === 'g' ? 'A sealed voice · Sampler' : piece ? `${piece.title} · Sampler` : 'Sampler')
+  }, [path, a, b, pieces])
+  // A new page should be read from its top, by screen readers too.
+  useEffect(() => {
+    if (first.current) first.current = false
+    else document.getElementById('main')?.focus({ preventScroll: true })
+  }, [path])
   const page =
     path === '/' ? (
       <Home />
@@ -60,7 +69,12 @@ export function App() {
         {page}
       </main>
       <footer className="foot">
-        <p>Your voice stays in your browser. There are no accounts and no tracking.</p>
+        <p>
+          {a === 'g'
+            ? 'This gift was locked before it was sent. Only its link can open it.'
+            : 'Your voice stays in your browser, unless you seal it as a gift, and then it is locked first.'}{' '}
+          No accounts, no tracking.
+        </p>
         <p>
           Sample voices from <a href="https://www.openslr.org/12/">LibriSpeech</a>, CC BY 4.0.
         </p>

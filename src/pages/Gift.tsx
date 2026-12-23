@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { layPiece } from '../engine/layout.ts'
+import { STRIP, layPiece } from '../engine/layout.ts'
 import { GiftError, seeGift, takeStrip, type GiftTrouble, type OpenGift } from '../lib/gifts.ts'
 import { countSpan, hoursFor, stripSpan } from '../lib/progress.ts'
-import { doneOf, findGift, packDone, putGift } from '../lib/store.ts'
+import { doneOf, findGift, gridOf, packDone, packGrid, putGift } from '../lib/store.ts'
+import { savePdf } from '../lib/save.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Desk } from '../ui/Desk.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Shopping } from '../ui/Threads.tsx'
+import { Link } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 const TROUBLE: Record<GiftTrouble, [string, string]> = {
@@ -23,9 +25,15 @@ export function Gift({ open }: { open: string }) {
   const [why, setWhy] = useState<GiftTrouble | null>(null)
   useEffect(() => {
     if (!key) return setWhy('wrong-key')
-    seeGift(open, key).then(setGift, (e) => setWhy(e instanceof GiftError ? e.why : 'offline'))
+    seeGift(open, key).then(setGift, (e) => {
+      // Strips already opened are kept here, so they stay sewable whatever happens.
+      const kept = findGift(open)
+      if (kept?.key === key && kept.opened)
+        setGift({ label: kept.label, strips: kept.strips, opened: kept.opened, grid: gridOf({ ...kept, cols: kept.strips * STRIP }) })
+      setWhy(e instanceof GiftError ? e.why : 'offline')
+    })
   }, [open, key])
-  if (why)
+  if (why && !gift)
     return (
       <div className="page">
         <h1>{TROUBLE[why][0]}</h1>
@@ -38,7 +46,18 @@ export function Gift({ open }: { open: string }) {
         <p className="lead">Unfolding…</p>
       </div>
     )
-  return <Opened open={open} secret={key} gift={gift} onGift={setGift} />
+  return (
+    <Opened
+      open={open}
+      secret={key}
+      gift={gift}
+      onGift={(g) => {
+        setGift(g)
+        setWhy(null)
+      }}
+      why={why}
+    />
+  )
 }
 
 interface OpenedProps {
@@ -46,9 +65,11 @@ interface OpenedProps {
   secret: string
   gift: OpenGift
   onGift: (g: OpenGift) => void
+  /** Set when only the copy in this browser could be reached. */
+  why: GiftTrouble | null
 }
 
-function Opened({ open, secret, gift, onGift }: OpenedProps) {
+function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
   const { label, grid, strips, opened } = gift
   useTheme(label.set)
   const [done, setDone] = useState<Uint8Array>(() => doneOf(findGift(open)?.done ?? '', grid.cols))
@@ -67,24 +88,32 @@ function Opened({ open, secret, gift, onGift }: OpenedProps) {
   const onHead = (c: number) => moveHead(head.current, c, grid.cols)
   const finished = opened === strips && ready
 
-  const keep = (d: Uint8Array) => {
+  const keep = (d: Uint8Array, g = gift) => {
     setDone(d)
-    if (!putGift(open, { key: secret, done: packDone(d), from: label.from }))
+    const { cells, melody } = packGrid(g.grid)
+    if (!putGift(open, { key: secret, done: packDone(d), label, strips, opened: g.opened, cells, melody }))
       setTrouble('This browser will not store your progress. Keep the link safe, and expect to tick stitches off again.')
   }
   const next = async () => {
     setBusy(true)
     setTrouble('')
     try {
-      onGift(await takeStrip(open, secret, gift))
-      keep(done)
+      const g = await takeStrip(open, secret, gift)
+      onGift(g)
+      keep(done, g)
     } catch (e) {
       setTrouble(TROUBLE[e instanceof GiftError ? e.why : 'offline'][1])
     }
     setBusy(false)
   }
+  const print = () => {
+    setTrouble('')
+    savePdf(`${label.from} for ${label.to}`, piece, label.set, opened).catch(() =>
+      setTrouble('The chart could not be made into a PDF. Please try again.'),
+    )
+  }
   const openButton = (
-    <button type="button" className="big" onClick={next} disabled={busy || !ready}>
+    <button type="button" className="big" onClick={next} disabled={busy || !ready || why === 'gone'}>
       <Icon name="lock" /> {opened ? `Open strip ${opened + 1}` : 'Open the first strip'}
     </button>
   )
@@ -123,6 +152,25 @@ function Opened({ open, secret, gift, onGift }: OpenedProps) {
             </button>
           </div>
         ) : null}
+        {opened > 0 && (
+          <div className="row">
+            <button type="button" className="big ghost" onClick={print}>
+              <Icon name="print" /> {opened === strips ? 'Print the chart' : `Print ${opened === 1 ? 'strip 1' : `strips 1 to ${opened}`}`}
+            </button>
+            {finished && (
+              <Link to="/hear" className="big ghost">
+                <Icon name="photo" /> Hear it from a photo
+              </Link>
+            )}
+          </div>
+        )}
+        {why && opened < strips && (
+          <p>
+            {why === 'gone'
+              ? `${label.from} has taken this gift back, so no more strips will open. The ones you have are yours.`
+              : 'The gift cannot be reached just now. You can keep sewing what is open.'}
+          </p>
+        )}
         <p role="alert" className="trouble">
           {trouble}
         </p>

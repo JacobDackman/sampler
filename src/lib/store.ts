@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { HEIGHT, MELODY_ROWS, SHADES, VOICE_ROWS, widthOf } from '../engine/layout.ts'
 import type { VoiceGrid } from '../engine/voice.ts'
 import { fromBase64, packBits, toBase64, unpackBits } from './bytes.ts'
-import type { GiftKeys } from './gifts.ts'
+import type { GiftKeys, Label } from './gifts.ts'
 
 export interface SavedPiece {
   id: string
@@ -17,11 +17,15 @@ export interface SavedPiece {
   made: string
   gift?: GiftKeys
 }
-/** A gift someone sent here: only the progress is kept, never the strips. */
+/** A gift someone sent here, with every strip opened so far, so sewing never depends on the network. */
 export interface SavedGift {
   key: string
   done: string
-  from: string
+  label: Label
+  strips: number
+  opened: number
+  cells: string
+  melody: string
 }
 interface Shelf {
   pieces: SavedPiece[]

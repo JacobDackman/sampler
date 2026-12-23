@@ -109,7 +109,10 @@ export function Home() {
           </div>
         </section>
         <section>
-          <img src="/photos/mistakes.jpg" alt="A finished piece on a wooden table, sewn with a few mistakes" loading="lazy" width="1600" height="1200" />
+          <figure>
+            <img src="/photos/mistakes.jpg" alt="Computer-made picture of a piece on a wooden table, with a few wrong stitches" loading="lazy" width="1600" height="1200" />
+            <figcaption>A computer-made test picture, not a photo of real cloth.</figcaption>
+          </figure>
           <div>
             <h2>Read by eye, not by lookup</h2>
             <p>
@@ -117,7 +120,7 @@ export function Home() {
               Nothing is matched against a database, so no service has to outlive the cloth.
             </p>
             <Link to="/hear#mistakes" className="big ghost">
-              Try it with this photo
+              Try it with this picture
             </Link>
           </div>
         </section>
@@ -150,7 +153,12 @@ function SewDemo() {
       <input
         type="range"
         className="sew-range"
-        min={1}
+        style={{
+          // The thumb sits under the last column sewn.
+          marginLeft: `calc(${(100 * (GUTTER + 2)) / (piece.width + 4)}% - 0.85rem)`,
+          width: `calc(${(100 * grid.cols) / (piece.width + 4)}% + 1.7rem)`,
+        }}
+        min={0}
         max={strips}
         value={sewn}
         aria-label="How much is sewn"
@@ -160,9 +168,9 @@ function SewDemo() {
           setSewn(Number(e.target.value))
         }}
       />
-      <button type="button" className="big" onClick={hear}>
+      <button type="button" className="big" onClick={hear} disabled={!sewn}>
         <Icon name={speaker.playing ? 'stop' : 'play'} />
-        {speaker.playing ? 'Stop' : `Hear ${(sewn * STRIP_SECONDS).toFixed(2)} seconds of it`}
+        {speaker.playing ? 'Stop' : sewn ? `Hear ${(sewn * STRIP_SECONDS).toFixed(2)} seconds of it` : 'Nothing to hear yet'}
       </button>
     </div>
   )

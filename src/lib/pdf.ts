@@ -1,10 +1,10 @@
 /** The printed chart: one page to shop and plan from, then the chart itself. */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
-import { GUTTER, HEIGHT, type Piece } from '../engine/layout.ts'
+import { GUTTER, HEIGHT, STRIP, type Piece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
 import { SHAPES } from '../ui/symbols.ts'
 import { run } from './engine.ts'
-import { hoursFor, sizeOn, threadCounts } from './progress.ts'
+import { hoursFor, sizeOn, stripSpan, threadCounts } from './progress.ts'
 
 // US Letter on its side; also fits A4 with a little more margin.
 const W = 792
@@ -16,10 +16,23 @@ const INK = rgb(0.06, 0.08, 0.11)
 const GREY = rgb(0.72, 0.74, 0.78)
 const tone = (c: number[], k = 0) => rgb(...(c.map((v) => (v / 255) * (1 - k) + k) as [number, number, number]))
 
-/** The standard PDF fonts only know Latin letters. */
-const plain = (s: string, f: PDFFont) => {
+/** Write a title in any script: as text where the PDF font can, as a picture where it cannot. */
+async function writeTitle(doc: PDFDocument, p: PDFPage, s: string, f: PDFFont, y: number, size: number) {
   const known = new Set(f.getCharacterSet())
-  return [...s].map((c) => (known.has(c.codePointAt(0)!) ? c : '?')).join('')
+  if ([...s].every((c) => known.has(c.codePointAt(0)!)))
+    return p.drawText(s, { x: M, y, size: Math.min(size, (size * (W - 2 * M)) / f.widthOfTextAtSize(s, size)), font: f, color: INK })
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d')!
+  const type = '700 96px "Familjen Grotesk Variable", system-ui, sans-serif'
+  g.font = type
+  c.width = Math.ceil(g.measureText(s).width) + 8
+  c.height = 136
+  g.font = type
+  g.fillStyle = '#0f141c'
+  g.fillText(s, 0, 100)
+  const png = await doc.embedPng(c.toDataURL('image/png'))
+  const k = Math.min(size / 96, (W - 2 * M) / c.width)
+  p.drawImage(png, { x: M, y: y - 36 * k, width: c.width * k, height: c.height * k })
 }
 
 function symbol(p: PDFPage, thread: number, c: number[], x: number, y: number, s: number) {
@@ -46,19 +59,23 @@ async function clothPng(piece: Piece, set: string): Promise<ArrayBuffer> {
   return blob.arrayBuffer()
 }
 
-export async function chartPdf(title: string, piece: Piece, set: string): Promise<Uint8Array<ArrayBuffer>> {
+/** `open` limits the chart to the first strips of a gift that is still partly sealed. */
+export async function chartPdf(title: string, piece: Piece, set: string, open?: number): Promise<Uint8Array<ArrayBuffer>> {
   const doc = await PDFDocument.create()
   doc.setTitle(title)
   doc.setCreator('Sampler')
   const font = await doc.embedFont(StandardFonts.Helvetica)
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
   const { threads, name } = threadSet(set)
+  const strips = piece.cols / STRIP
+  const part = open !== undefined && open < strips
+  const end = part ? stripSpan(open - 1, strips)[1] : piece.width
   const counts = threadCounts(piece)
   const total = counts.reduce((a, b) => a + b)
 
   /* Page 1: the plan. */
   const p = doc.addPage([W, H])
-  p.drawText(plain(title, bold), { x: M, y: H - M - 22, size: 24, font: bold, color: INK, maxWidth: W - 2 * M })
+  await writeTitle(doc, p, title, bold, H - M - 22, 24)
   const pic = await doc.embedJpg(await clothPng(piece, set))
   const fit = pic.scaleToFit(W - 2 * M, 320)
   const picTop = H - M - 40
@@ -70,13 +87,15 @@ export async function chartPdf(title: string, piece: Piece, set: string): Promis
   threads.forEach((t, i) => {
     symbol(p, i + 1, t.rgb, M, y + 11, 14)
     p.drawText(`DMC ${t.code}  ${t.name}`, { x: M + 22, y, size: 10.5, font, color: INK })
-    const n = counts[i].toLocaleString('en-US')
+    const n = part ? '' : counts[i].toLocaleString('en-US')
     p.drawText(n, { x: M + 270 - font.widthOfTextAtSize(n, 10.5), y, size: 10.5, font, color: INK })
     y -= 19
   })
   const [h0, h1] = hoursFor(total)
   const lines = [
-    `${total.toLocaleString('en-US')} stitches, ${piece.width} wide by ${piece.height} high. About ${h0} to ${h1} hours.`,
+    part
+      ? `Strips 1 to ${open} of ${strips}. The piece will be ${piece.width} wide by ${piece.height} high.`
+      : `${total.toLocaleString('en-US')} stitches, ${piece.width} wide by ${piece.height} high. About ${h0} to ${h1} hours.`,
     ...[14, 16, 18].map((c) => {
       const s = sizeOn(piece, c)
       return `On ${c}-count: ${s.w.toFixed(1)} x ${s.h.toFixed(1)} in (${(s.w * 2.54).toFixed(0)} x ${(s.h * 2.54).toFixed(0)} cm). Cut the cloth 3 in bigger each way.`
@@ -93,22 +112,22 @@ export async function chartPdf(title: string, piece: Piece, set: string): Promis
 
   /* The chart, cut at strip lines, with two columns repeated across each join. */
   const pages: [number, number][] = []
-  for (let a = 0; a < piece.width; ) {
-    let b = Math.min(piece.width, a + COLS)
-    if (b < piece.width) {
+  for (let a = 0; a < end; ) {
+    let b = Math.min(end, a + COLS)
+    if (b < end) {
       b = GUTTER + Math.floor((b - GUTTER) / 10) * 10
-      if (piece.width - b < 16) b -= 10
+      if (end - b < 16) b -= 10
     }
     pages.push([a, b])
     a = b
   }
-  pages.forEach(([a, b], n) => {
+  for (const [n, [a, b]] of pages.entries()) {
     const q = doc.addPage([W, H])
     const from = Math.max(0, a - (n ? 2 : 0))
     const cols = b - from
     const x0 = Math.round((W - cols * CELL) / 2)
     const top = H - 60
-    q.drawText(plain(title, bold), { x: M, y: H - 30, size: 11, font: bold, color: INK })
+    await writeTitle(doc, q, title, bold, H - 30, 11)
     const tag = `Chart ${n + 1} of ${pages.length}, columns ${a + 1} to ${b}`
     q.drawText(tag, { x: W - M - font.widthOfTextAtSize(tag, 10), y: H - 30, size: 10, font, color: INK })
     for (let r = 0; r < HEIGHT; r++)
@@ -141,6 +160,6 @@ export async function chartPdf(title: string, piece: Piece, set: string): Promis
       q.drawText(s, { x: x + 14, y: 28, size: 8.5, font, color: INK })
       x += 30 + font.widthOfTextAtSize(s, 8.5)
     })
-  })
+  }
   return (await doc.save()) as Uint8Array<ArrayBuffer>
 }
