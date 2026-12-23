@@ -139,7 +139,7 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
       return `On ${c}-count: ${s.w.toFixed(1)} x ${s.h.toFixed(1)} in (${(s.w * 2.54).toFixed(0)} x ${(s.h * 2.54).toFixed(0)} cm). Cut the cloth 3 in bigger each way.`
     }),
     'White or cream cloth. Full crosses, two strands on 14-count, one or two on finer.',
-    'Keep the border, its teeth, the dashed line and the colour blocks: a phone needs them.',
+    'Keep the border, its teeth, the dashed line and the color blocks: a phone needs them.',
     ...(part ? [] : ['Try it before you sew: photograph the picture above at the Hear page of Sampler.']),
     'When it is sewn, photograph it the same way: flat, close, with the whole border in view.',
   ]

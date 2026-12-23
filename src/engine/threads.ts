@@ -20,7 +20,7 @@ const t = (code: string, name: string, hex: string): Thread => ({
 export const THREAD_SETS: ThreadSet[] = [
   {
     id: 'harbour',
-    name: 'Harbour',
+    name: 'Harbor',
     threads: [
       t('3325', 'Baby Blue Light', 'B8D2E6'),
       t('334', 'Baby Blue Medium', '739FC1'),
@@ -60,6 +60,18 @@ export const THREAD_SETS: ThreadSet[] = [
       t('498', 'Red Dark', 'A7132B'),
       t('154', 'Grape Very Dark', '572433'),
       t('783', 'Topaz Medium', 'CE9124'),
+    ],
+  },
+  {
+    // Keeps its five looks apart on a printer that has only black.
+    id: 'blackwork',
+    name: 'Blackwork',
+    threads: [
+      t('318', 'Steel Gray Light', 'ABABAB'),
+      t('317', 'Pewter Gray', '6C6C6C'),
+      t('3799', 'Pewter Gray Very Dark', '424242'),
+      t('310', 'Black', '000000'),
+      t('321', 'Red', 'C72B3B'),
     ],
   },
 ]

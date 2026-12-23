@@ -3,7 +3,7 @@ import { SHAPES } from './symbols.ts'
 
 const pts = (p: [number, number][]) => p.map(([x, y]) => `${x * 20},${y * 20}`).join(' ')
 
-/** A chart symbol on its own colour. */
+/** A chart symbol on its own color. */
 export function Symbol({ thread, rgb, size = 20 }: { thread: number; rgb: [number, number, number]; size?: number }) {
   return (
     <svg className="symbol" width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">

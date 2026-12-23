@@ -2,7 +2,7 @@
  * The voice codec: a few seconds of speech <-> a small grid of thread levels.
  *
  * Every column is one moment in time. Every row of the voiceprint is one band
- * of pitch, low at the bottom. The colour of a stitch is how loud that band is
+ * of pitch, low at the bottom. The color of a stitch is how loud that band is
  * at that moment. A separate band holds the melody line: at most one stitch per
  * column, whose height is the pitch of the voice.
  *

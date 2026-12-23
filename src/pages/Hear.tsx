@@ -129,7 +129,7 @@ const LOST: Record<string, string> = {
   'no-border': 'No stitched border could be found in this picture.',
   'no-teeth': 'There is a shape here, but the little teeth along its border could not be counted.',
   'cut-off': 'At least one side of the border is missing or covered.',
-  unclear: 'There is a border here, but most of the stitches inside do not match its colour key.',
+  unclear: 'There is a border here, but most of the stitches inside do not match its color key.',
   broken: 'Something went wrong while reading this picture.',
 }
 

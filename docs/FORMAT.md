@@ -28,9 +28,9 @@ One column is 25 ms. One strip is 10 columns, a quarter of a second.
 
 ## Voiceprint
 
-32 triangular bands. Their centres are evenly spaced on the mel scale, `mel(f) = 1127 ln(1 + f/700)`, between 80 Hz and 7,000 Hz: band `b` (0 lowest) is centred `(b + 1)/33` of the way from `mel(80)` to `mel(7000)`.
+32 triangular bands. Their centres are evenly spaced on the mel scale, `mel(f) = 1127 ln(1 + f/700)`, between 80 Hz and 7,000 Hz: band `b` (0 lowest) is centered `(b + 1)/33` of the way from `mel(80)` to `mel(7000)`.
 
-The colour is loudness, after adding `12 × b/31` dB to band `b` so consonants survive. Shade 4 is 0 dB, shade 3 is −11.25 dB, shade 2 is −22.5, shade 1 is −33.75. Bare cloth is anything quieter; when playing it back, −59 dB works well.
+The color is loudness, after adding `12 × b/31` dB to band `b` so consonants survive. Shade 4 is 0 dB, shade 3 is −11.25 dB, shade 2 is −22.5, shade 1 is −33.75. Bare cloth is anything quieter; when playing it back, −59 dB works well.
 
 The spectrum is averaged over one spacing of the voice's harmonics before it is measured, so the voiceprint holds the shape of the mouth and leaves the buzz to the melody.
 

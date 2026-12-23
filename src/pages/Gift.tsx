@@ -214,7 +214,7 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
         <h2>What to buy</h2>
         <Shopping set={label.set} counts={label.counts} />
         <p className="small">
-          One skein of each is plenty. Sew with two strands on 14-count cloth. The border and the little colour key at the
+          One skein of each is plenty. Sew with two strands on 14-count cloth. The border and the little color key at the
           sides matter: they are how a phone finds its way around the finished piece.
         </p>
       </div>

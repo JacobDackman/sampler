@@ -4,7 +4,7 @@
  * The border does the job a border does on any sampler, and three more:
  * its line lets the reader find the piece in a photo, its teeth count the
  * stitches (so bent cloth can be straightened), and the thread key inside it
- * shows the reader what each colour looks like in that photo's light. The
+ * shows the reader what each color looks like in that photo's light. The
  * dashed horizon does the same for the middle of the cloth.
  */
 import { SPEC, type VoiceGrid } from './voice.ts'

@@ -47,7 +47,7 @@ export function How() {
         </p>
         <p>
           The border is a ruler. Its teeth let a phone count the columns even when the cloth is bent, the dashed line keeps
-          the middle straight, and the colour blocks at each side show what every thread looks like in that light.
+          the middle straight, and the color blocks at each side show what every thread looks like in that light.
         </p>
 
         <h2>What it does not do</h2>
@@ -58,7 +58,7 @@ export function How() {
 
         <h2>How well it works</h2>
         <p>
-          We took 154 short clips by 29 readers, none of them used while building it, played them to a speech recogniser
+          We took 154 short clips by 29 readers, none of them used while building it, played them to a speech recognizer
           (Whisper base.en) and counted the words it got wrong. The four samples on the first page are among the clearest
           we found, so expect a little less from yours.
         </p>

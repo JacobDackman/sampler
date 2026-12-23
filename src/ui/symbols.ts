@@ -1,6 +1,6 @@
 /**
- * Chart symbols. Each thread has a shape as well as a colour, so a chart works
- * in black and white and for people who do not see the colours apart.
+ * Chart symbols. Each thread has a shape as well as a color, so a chart works
+ * in black and white and for people who do not see the colors apart.
  */
 type RGB = [number, number, number]
 

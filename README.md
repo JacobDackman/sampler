@@ -25,7 +25,7 @@ The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to o
 
 ## How well it works
 
-154 clips of two to four seconds, by 29 readers in LibriSpeech test-clean. We had not used any of these clips while building the codec or the photo reader, though the same readers appear in the clips we did use. A speech recogniser (faster-whisper, `base.en`) transcribed each version.
+154 clips of two to four seconds, by 29 readers in LibriSpeech test-clean. We had not used any of these clips while building the codec or the photo reader, though the same readers appear in the clips we did use. A speech recognizer (faster-whisper, `base.en`) transcribed each version.
 
 | Version | Words wrong |
 |---|---|
@@ -46,7 +46,7 @@ Around 1950 Franklin Cooper's Pattern Playback, at Haskins Laboratories, spoke f
 
 [TRIKOTON](http://www.electricfoxy.com/electricfoxy/2009/03/voice-pattern-knitting) (Magdalena Kohler and Hanna Wiesener, 2009) knitted the frequency bands of a spoken message into garments. We found no mention of playing one back.
 
-Waveform art with a "play" app is common; the ones we looked at recognise the picture and stream a stored recording. A [2026 Drexel thesis](https://researchdiscovery.drexel.edu/esploro/outputs/graduate/Algorithmic-garments-encoding-and-scanning-musical/991022193194004721) embroidered musical patterns and played them from a webcam, as notes. We have not found an earlier piece of hand-sewable cloth that holds a spoken sentence and gives it back.
+Waveform art with a "play" app is common; the ones we looked at recognize the picture and stream a stored recording. A [2026 Drexel thesis](https://researchdiscovery.drexel.edu/esploro/outputs/graduate/Algorithmic-garments-encoding-and-scanning-musical/991022193194004721) embroidered musical patterns and played them from a webcam, as notes. We have not found an earlier piece of hand-sewable cloth that holds a spoken sentence and gives it back.
 
 ## Built on AWS Amplify
 

@@ -5,7 +5,7 @@
  *  2. count the teeth to learn how many stitches wide the piece is
  *  3. slide along the teeth to follow cloth that is bent or stretched
  *  4. divide out the light, using bare cloth all over the piece
- *  5. learn each thread's colour from the key, then name every stitch
+ *  5. learn each thread's color from the key, then name every stitch
  */
 import type { Picture } from './cloth.ts'
 import {
@@ -38,7 +38,7 @@ export interface Reading {
   quad: Quad
   /** How well the border's teeth matched, 0 to 1. */
   border: number
-  /** Share of stitches whose colour was clear. */
+  /** Share of stitches whose color was clear. */
   clarity: number
 }
 
@@ -103,7 +103,7 @@ export const cornersOf = (w: number): Point[] => [
 
 /* ----------------------------------------------------------------- images */
 
-/** Linear-light colour planes with summed-area tables for fast box averages. */
+/** Linear-light color planes with summed-area tables for fast box averages. */
 class Light {
   readonly w: number
   readonly h: number
@@ -126,7 +126,7 @@ class Light {
       return s
     })
   }
-  /** Mean colour of a square of half-size r around (x, y). */
+  /** Mean color of a square of half-size r around (x, y). */
   box(x: number, y: number, r: number, out: Float64Array): boolean {
     const x0 = Math.max(0, Math.round(x - r))
     const y0 = Math.max(0, Math.round(y - r))
@@ -715,7 +715,7 @@ function teeth(light: Light, m: Mesh, s: Side): { score: number; at: number[]; a
   return { score: bv / (last - first + 1), at, along }
 }
 
-/** How far each end of a side is from the corner its neighbours agree on. */
+/** How far each end of a side is from the corner its neighbors agree on. */
 function endGaps(m: Mesh, s: Side): [number, number] {
   if (s === 'top') return [m.left[0][0] - m.top[0][0], m.right[0][0] - m.top[m.w][0]]
   if (s === 'bottom') return [m.left[HEIGHT][0] - m.bottom[0][0], m.right[HEIGHT][0] - m.bottom[m.w][0]]
@@ -723,7 +723,7 @@ function endGaps(m: Mesh, s: Side): [number, number] {
   return [m.top[m.w][1] - m.right[0][1], m.bottom[m.w][1] - m.right[HEIGHT][1]]
 }
 
-/** Make neighbouring sides meet at one point, so the mesh passes through both. */
+/** Make neighboring sides meet at one point, so the mesh passes through both. */
 function joinCorners(m: Mesh) {
   const gaps = SIDES.map((s) => endGaps(m, s))
   SIDES.forEach((s, j) => {
@@ -998,7 +998,7 @@ function bareSpots(cols: number): Point[] {
   return out
 }
 
-/** Smooth brightness of the bare cloth over the whole piece, per colour. */
+/** Smooth brightness of the bare cloth over the whole piece, per color. */
 class Lamp {
   private k: Float64Array[]
   private w: number
@@ -1180,7 +1180,7 @@ function readWith(light: Light, m: Mesh): Try {
       }),
     w,
   )
-  // Colour of a stitch relative to the cloth next to it. The cube root spreads
+  // Color of a stitch relative to the cloth next to it. The cube root spreads
   // dark threads apart about as much as light ones.
   const tint = (x: number, y: number): number[] => {
     const c = sample(x, y)
@@ -1193,7 +1193,7 @@ function readWith(light: Light, m: Mesh): Try {
       if (k.thread === t) for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) s.push(tint(k.x + x, k.y + y))
     key.push([0, 1, 2].map((ch) => s.map((v) => v[ch]).sort((p, q) => p - q)[s.length >> 1]))
   }
-  const grey = (v: number[]) => 0.25 * v[0] + 0.6 * v[1] + 0.15 * v[2]
+  const gray = (v: number[]) => 0.25 * v[0] + 0.6 * v[1] + 0.15 * v[2]
   const dist = (p: number[], q: number[]) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2
 
   const tints: number[][] = []
