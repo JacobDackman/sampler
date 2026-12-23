@@ -1,5 +1,6 @@
 /** The printed chart: one page to shop and plan from, then the chart itself. */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+import { drawWeave } from '../engine/cloth.ts'
 import { GUTTER, HEIGHT, STRIP, type Piece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
 import { SHAPES } from '../ui/symbols.ts'
@@ -48,12 +49,22 @@ function symbol(p: PDFPage, thread: number, c: number[], x: number, y: number, s
   }
 }
 
-async function clothPng(piece: Piece, set: string): Promise<ArrayBuffer> {
-  const pic = await run('cloth', { piece, set, cell: 10, margin: 3 })
+/** The finished piece, on cloth that carries on until the picture is at least `ratio` times as wide as it is high. */
+async function clothJpg(piece: Piece, set: string, ratio: number): Promise<ArrayBuffer> {
+  const cell = 10
+  const pic = await run('cloth', { piece, set, cell, margin: 3 })
+  const weave = drawWeave(cell)
+  const tile = document.createElement('canvas')
+  tile.width = tile.height = cell
+  tile.getContext('2d')!.putImageData(new ImageData(weave.data as Uint8ClampedArray<ArrayBuffer>, cell, cell), 0, 0)
+  const spare = Math.max(0, Math.ceil((pic.height * ratio - pic.width) / cell / 2)) * cell
   const c = document.createElement('canvas')
-  c.width = pic.width
+  c.width = pic.width + 2 * spare
   c.height = pic.height
-  c.getContext('2d')!.putImageData(new ImageData(pic.data as Uint8ClampedArray<ArrayBuffer>, pic.width, pic.height), 0, 0)
+  const g = c.getContext('2d')!
+  g.fillStyle = g.createPattern(tile, 'repeat')!
+  g.fillRect(0, 0, c.width, c.height)
+  g.putImageData(new ImageData(pic.data as Uint8ClampedArray<ArrayBuffer>, pic.width, pic.height), spare, 0)
   const blob = await new Promise<Blob | null>((yes) => c.toBlob(yes, 'image/jpeg', 0.9))
   if (!blob) throw new Error('no picture')
   return blob.arrayBuffer()
@@ -76,7 +87,7 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
   /* Page 1: the plan. */
   const p = doc.addPage([W, H])
   await writeTitle(doc, p, title, bold, H - M - 22, 24)
-  const pic = await doc.embedJpg(await clothPng(piece, set))
+  const pic = await doc.embedJpg(await clothJpg(piece, set, (W - 2 * M) / 320))
   const fit = pic.scaleToFit(W - 2 * M, 320)
   const picTop = H - M - 40
   p.drawImage(pic, { x: M, y: picTop - fit.height, ...fit })
@@ -102,7 +113,8 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
     }),
     'White or cream cloth. Full crosses, two strands on 14-count, one or two on finer.',
     'Keep the border, its teeth, the dashed line and the colour blocks: a phone needs them.',
-    'To hear it, lay it flat and photograph the whole border at the Hear page of Sampler.',
+    ...(part ? [] : ['Try it before you sew: photograph the picture above at the Hear page of Sampler.']),
+    'When it is sewn, photograph it the same way: flat, close, with the whole border in view.',
   ]
   y = y0
   for (const l of lines) {

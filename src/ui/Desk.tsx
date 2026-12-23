@@ -58,6 +58,7 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
     void speaker.say({ cols, cells, melody: soFar.melody.slice(0, cols) }, onHead)
   }
 
+  const playing = speaker.playing ? 'Stop' : until ? 'Hear it so far' : 'Nothing to hear yet'
   return (
     <section className="desk" aria-label={`Strip ${at + 1} of ${strips}`} ref={work} tabIndex={-1}>
       <ol className="strips">
@@ -81,6 +82,22 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
           )
         })}
       </ol>
+      {here && (
+        /* Phones only: the key and the voice stay in reach while the chart scrolls. */
+        <div className="desk-bar">
+          <ul>
+            {threadSet(set).threads.map((t, i) => (
+              <li key={t.code} title={t.name}>
+                <Symbol thread={i + 1} rgb={t.rgb} />
+                {t.code}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="big" onClick={hear} disabled={!until} aria-label={playing}>
+            <Icon name={speaker.playing ? 'stop' : 'play'} />
+          </button>
+        </div>
+      )}
       <div className="desk-work">
         {here ? (
           <Chart piece={piece} set={set} done={done} span={span} onDone={onDone} />
@@ -119,9 +136,9 @@ export function Desk({ grid, set, done, onDone, open, onHead, sealed }: Props) {
               </div>
             </>
           )}
-          <button type="button" className="big" onClick={hear} disabled={!until}>
+          <button type="button" className="big desk-hear" onClick={hear} disabled={!until}>
             <Icon name={speaker.playing ? 'stop' : 'play'} />
-            {speaker.playing ? 'Stop' : until ? 'Hear it so far' : 'Nothing to hear yet'}
+            {playing}
           </button>
           <p className="small">It says only what is stitched. Leave a stitch out and it goes quiet there.</p>
         </div>

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Press } from 'react'
-import { GUTTER, HEIGHT, readPiece } from '../engine/layout.ts'
+import { GUTTER, HEIGHT, layPiece, readPiece } from '../engine/layout.ts'
 import { cornersOf, homography, project, type Point, type Quad, type Reading } from '../engine/photo.ts'
 import { SPEC } from '../engine/voice.ts'
 import { JobError, run } from '../lib/engine.ts'
+import { sample } from '../lib/samples.ts'
+import { savePdf } from '../lib/save.ts'
+import { gridOf } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Icon } from '../ui/Icon.tsx'
 import { useTheme } from '../ui/theme.ts'
@@ -69,6 +72,13 @@ export function Hear() {
     history.replaceState(null, '', '/hear')
     void fetchTry(t.src)
   }, [])
+  const print = () => {
+    setTrouble('')
+    const s = sample('mother')
+    savePdf('A page to photograph', layPiece(gridOf(s)), s.set).catch(() =>
+      setTrouble('The page could not be made into a PDF. Please try again.'),
+    )
+  }
   if (photo) return <Look key={photo.url} photo={photo} onAgain={() => setPhoto(null)} />
   return (
     <div className="page hear">
@@ -86,7 +96,14 @@ export function Hear() {
       <p role="alert" className="trouble">
         {trouble}
       </p>
-      <h2>Nothing sewn yet? Try one of ours</h2>
+      <h2>Nothing sewn yet? Use paper</h2>
+      <p>Print this chart, or any of your own, and photograph the picture on its first page.</p>
+      <div className="row">
+        <button type="button" className="big ghost" onClick={print}>
+          <Icon name="print" /> Get a page to print
+        </button>
+      </div>
+      <h2>Or try one of these</h2>
       <ul className="tries">
         {TRY.map((t) => (
           <li key={t.src}>

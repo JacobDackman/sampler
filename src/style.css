@@ -709,6 +709,9 @@ legend {
   gap: 1.6rem clamp(1.6rem, 5vw, 4rem);
   align-items: start;
 }
+.desk-bar {
+  display: none;
+}
 .desk-side {
   position: sticky;
   top: 1.2rem;
@@ -942,6 +945,42 @@ summary {
   }
   .desk-side {
     position: static;
+  }
+  .desk-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 0 calc(-1 * var(--side)) 0.6rem;
+    padding: 0.5rem var(--side);
+    background: #fff;
+    border-bottom: 1px solid var(--rule);
+  }
+  .desk-bar ul {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .desk-bar li {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+  }
+  .desk-bar .big {
+    padding: 0 1.1rem;
+    min-height: 2.9rem;
+  }
+  .desk-side .legend,
+  .desk-bar ~ .desk-work .desk-hear {
+    display: none;
   }
   .strip-n {
     font-size: 0.875rem;

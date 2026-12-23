@@ -7,8 +7,8 @@ export async function savePdf(title: string, piece: Piece, set: string, open?: n
   const a = document.createElement('a')
   a.href = url
   // Letters outside ASCII make some browsers drop the name altogether.
-  const name = title.normalize('NFKD').replace(/[^A-Za-z0-9 -]/g, '').replace(/ +/g, ' ').trim()
-  a.download = `${name || 'sampler'}.pdf`
+  const name = title.normalize('NFKD').replace(/\p{M}/gu, '')
+  a.download = /^[\x20-\x7e]+$/.test(name) ? `${name.replace(/[^A-Za-z0-9 -]/g, '').trim() || 'sampler'}.pdf` : 'sampler chart.pdf'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

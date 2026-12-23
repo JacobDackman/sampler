@@ -1110,9 +1110,14 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
   const wayUp: (boolean | undefined)[] = []
   for (const { m, score, side } of ways) {
     if (score < top - 0.15) continue
-    const drift = SIDES.map((k) => teeth(light, m, k))
-    SIDES.forEach((k, i) => applyDrift(m, k, drift[i]))
-    joinCorners(m)
+    // A walk that starts from corners a little off can settle one tooth out along
+    // the middle. Walking again from where it ended finds and undoes that.
+    for (let round = 0; round < 3; round++) {
+      const drift = SIDES.map((k) => teeth(light, m, k))
+      SIDES.forEach((k, i) => applyDrift(m, k, drift[i]))
+      joinCorners(m)
+      if (Math.max(...drift.flatMap((d) => d.along.map(Math.abs))) < 0.75) break
+    }
     const up = wayUp[side]
     const a = up === false ? null : readWith(light, m)
     const b = up === true ? null : readWith(light, turned(m))

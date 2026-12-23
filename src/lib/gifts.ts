@@ -48,7 +48,7 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   if (!url) throw new GiftError('offline', 'This copy of Sampler was built without a backend.')
   client ??= createClient(url, import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY)
   const { data, error } = await client.rpc(fn, args)
-  if (error) throw new GiftError(error.code === '53400' || /too_many/.test(error.message) ? 'busy' : 'offline', error.message)
+  if (error) throw new GiftError('offline', error.message)
   return data as T
 }
 
@@ -61,7 +61,8 @@ export async function leaveGift(g: VoiceGrid, label: Label): Promise<GiftKeys> {
     Array.from({ length: strips }, (_, n) => lock(keys.key, placeOf(n + 1, strips), packStrip(g, n))),
   )
   const sealed = await lock(keys.key, 'label', new TextEncoder().encode(JSON.stringify(label)))
-  await call('leave_gift', { p_open: keys.open, p_maker: keys.maker, p_label: sealed, p_strips: locked })
+  const room = await call<boolean>('leave_gift', { p_open: keys.open, p_maker: keys.maker, p_label: sealed, p_strips: locked })
+  if (!room) throw new GiftError('busy')
   return keys
 }
 

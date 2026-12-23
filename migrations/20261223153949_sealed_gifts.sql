@@ -46,8 +46,9 @@ create function private.token_hash(p_token text) returns bytea
   as $$ select pg_catalog.sha256(pg_catalog.convert_to(p_token, 'UTF8')) $$;
 
 -- Leave a gift. p_strips is a JSON array of locked strips, in order.
+-- Returns false when the site is full for now.
 create function public.leave_gift(p_open text, p_maker text, p_label text, p_strips jsonb)
-  returns void
+  returns boolean
   language plpgsql volatile security definer set search_path = ''
 as $$
 declare
@@ -73,13 +74,12 @@ begin
     where coalesce(g.last_opened, g.created_at) < now() - interval '2 years'
     limit 50);
 
-  -- A ceiling on the whole site, so nobody can fill the free database in an afternoon.
-  if (select count(*) from public.gifts where created_at > now() - interval '1 hour') >= 400 then
-    raise exception 'too_many_gifts' using errcode = '53400';
-  end if;
-  -- And a stop well short of the plan's 1 GB, which would pause the whole backend.
-  if pg_catalog.pg_total_relation_size('public.gift_strips'::regclass) > 600 * 1024 * 1024 then
-    raise exception 'too_many_gifts' using errcode = '53400';
+  -- Ceilings on the whole site, so nobody can fill the free database. The largest
+  -- gift takes about 10 KB, so 50,000 of them stay well inside the plan's 1 GB.
+  -- This answers false rather than raising, because an error would undo the sweep.
+  if (select count(*) from public.gifts where created_at > now() - interval '1 hour') >= 400
+     or (select count(*) from public.gifts) >= 50000 then
+    return false;
   end if;
 
   insert into public.gifts (open_hash, maker_hash, label, strips)
@@ -88,6 +88,7 @@ begin
   insert into public.gift_strips (gift_id, n, locked)
     select v_id, s.n, s.locked
     from jsonb_array_elements_text(p_strips) with ordinality as s (locked, n);
+  return true;
 end $$;
 
 -- What the stitcher's link shows: the label, and every strip opened so far.

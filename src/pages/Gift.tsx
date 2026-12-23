@@ -55,6 +55,7 @@ export function Gift({ open }: { open: string }) {
         setGift(g)
         setWhy(null)
       }}
+      onWhy={setWhy}
       why={why}
     />
   )
@@ -65,16 +66,19 @@ interface OpenedProps {
   secret: string
   gift: OpenGift
   onGift: (g: OpenGift) => void
+  onWhy: (why: GiftTrouble) => void
   /** Set when only the copy in this browser could be reached. */
   why: GiftTrouble | null
 }
 
-function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
+function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
   const { label, grid, strips, opened } = gift
   useTheme(label.set)
   const [done, setDone] = useState<Uint8Array>(() => doneOf(findGift(open)?.done ?? '', grid.cols))
   const [busy, setBusy] = useState(false)
   const [trouble, setTrouble] = useState('')
+  // Shown beside the button that failed, which on a phone is far from the top.
+  const [stuck, setStuck] = useState('')
   const head = useRef<HTMLDivElement>(null)
   const speaker = useSpeaker()
   const piece = useMemo(() => layPiece(grid), [grid])
@@ -96,13 +100,15 @@ function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
   }
   const next = async () => {
     setBusy(true)
-    setTrouble('')
+    setStuck('')
     try {
       const g = await takeStrip(open, secret, gift)
       onGift(g)
       keep(done, g)
     } catch (e) {
-      setTrouble(TROUBLE[e instanceof GiftError ? e.why : 'offline'][1])
+      const w = e instanceof GiftError ? e.why : 'offline'
+      if (w === 'gone') onWhy(w)
+      else setStuck(w === 'offline' ? 'The gift could not be reached. Check your connection and try again.' : TROUBLE[w][1])
     }
     setBusy(false)
   }
@@ -112,6 +118,7 @@ function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
       setTrouble('The chart could not be made into a PDF. Please try again.'),
     )
   }
+  const takenBack = `${label.from} has taken this gift back, so no more strips will open.`
   const openButton = (
     <button type="button" className="big" onClick={next} disabled={busy || !ready || why === 'gone'}>
       <Icon name="lock" /> {opened ? `Open strip ${opened + 1}` : 'Open the first strip'}
@@ -136,6 +143,9 @@ function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
               next, and listen as the words arrive.
             </p>
             <div className="row">{openButton}</div>
+            <p role="alert" className="trouble">
+              {why === 'gone' ? takenBack : stuck}
+            </p>
             <p className="small">
               {total.toLocaleString()} stitches in {strips} strips, {h0} to {h1} hours of sewing. Opening strips early is
               between you and {label.from}, who can see how many are open.
@@ -164,10 +174,10 @@ function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
             )}
           </div>
         )}
-        {why && opened < strips && (
+        {why && opened > 0 && opened < strips && (
           <p>
             {why === 'gone'
-              ? `${label.from} has taken this gift back, so no more strips will open. The ones you have are yours.`
+              ? `${takenBack} The ones you have are yours.`
               : 'The gift cannot be reached just now. You can keep sewing what is open.'}
           </p>
         )}
@@ -186,9 +196,16 @@ function Opened({ open, secret, gift, onGift, why }: OpenedProps) {
           sealed={
             <>
               <p className="lead">
-                {ready ? `Strip ${opened + 1} is ready to open.` : `Finish strip ${opened} and this one opens.`}
+                {why === 'gone'
+                  ? takenBack
+                  : ready
+                    ? `Strip ${opened + 1} is ready to open.`
+                    : `Finish strip ${opened} and this one opens.`}
               </p>
-              {openButton}
+              {why !== 'gone' && openButton}
+              <p role="alert" className="trouble">
+                {stuck}
+              </p>
             </>
           }
         />

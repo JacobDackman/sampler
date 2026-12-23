@@ -5,7 +5,8 @@ import { RATE, bandEdges, encodeVoice, SPEC } from '../engine/voice.ts'
 import { record, toSamples, type Recording } from '../lib/audio.ts'
 import { token } from '../lib/bytes.ts'
 import { hoursFor, sizeOn, threadCounts } from '../lib/progress.ts'
-import { packGrid, putPiece } from '../lib/store.ts'
+import { sample } from '../lib/samples.ts'
+import { gridOf, packGrid, putPiece } from '../lib/store.ts'
 import { STRIP_SAMPLES, STRIP_SECONDS, clampStrips, cut, findSpeech, loudness, type Window } from '../lib/trim.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
@@ -122,16 +123,27 @@ function useLive(
     const g = c.getContext('2d')!
     const cols = (TAKE * 1000) / SPEC.columnMs / 2
     const rows = SPEC.bands
+    const threads = threadSet(set).threads
     const s = 8
     c.width = cols * s
     c.height = rows * s
     g.fillStyle = '#e9e3d3'
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) g.fillRect(x * s + 3, y * s + 3, 2, 2)
-    if (!live) return
+    if (!live) {
+      // A faint voice where theirs will go.
+      const eg = gridOf(sample('mother'))
+      g.globalAlpha = 0.3
+      eg.cells.forEach((v, i) => {
+        if (!v) return
+        g.fillStyle = `rgb(${threads[v - 1].rgb.join()})`
+        g.fillRect((((cols - eg.cols) >> 1) + (i % eg.cols)) * s + 1, Math.floor(i / eg.cols) * s + 1, s - 1, s - 1)
+      })
+      g.globalAlpha = 1
+      return
+    }
     const bins = new Float32Array(live.analyser.frequencyBinCount)
     const hz = live.analyser.context.sampleRate / live.analyser.fftSize
     const edges = bandEdges(SPEC)
-    const threads = threadSet(set).threads
     const t0 = performance.now()
     let col = 0
     let top = -55
