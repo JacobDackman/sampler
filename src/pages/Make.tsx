@@ -182,6 +182,8 @@ interface CutProps {
   onAgain: () => void
 }
 
+type Which = 'stitches' | 'voice'
+
 function Cut({ take, set, onSet, onAgain }: CutProps) {
   const [win, setWin] = useState<Window>(() => findSpeech(take))
   const [title, setTitle] = useState('')
@@ -194,8 +196,13 @@ function Cut({ take, set, onSet, onAgain }: CutProps) {
   const total = useMemo(() => threadCounts(piece).reduce((a, b) => a + b), [piece])
   const size = sizeOn(piece, 14)
   const [h0, h1] = hoursFor(total)
-  const say = (what: typeof grid | Float32Array) =>
-    void speaker.say(what, (c) => moveHead(head.current, c, grid.cols))
+  const [which, setWhich] = useState<Which>('stitches')
+  const on = (w: Which) => speaker.playing && which === w
+  const say = (w: Which) => {
+    if (on(w)) return speaker.hush()
+    setWhich(w)
+    void speaker.say(w === 'voice' ? voice : grid, (c) => moveHead(head.current, c, grid.cols))
+  }
 
   const keep = () => {
     const id = token().slice(0, 10).replace(/[-_]/g, 'x')
@@ -218,11 +225,11 @@ function Cut({ take, set, onSet, onAgain }: CutProps) {
           <h1>Here you are in thread</h1>
           <Trim take={take} win={win} onWin={setWin} />
           <div className="row">
-            <button type="button" className="big" onClick={() => (speaker.playing ? speaker.hush() : say(grid))}>
-              <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : 'Hear the stitches'}
+            <button type="button" className="big" aria-pressed={on('stitches')} onClick={() => say('stitches')}>
+              <Icon name={on('stitches') ? 'stop' : 'play'} /> Hear the stitches
             </button>
-            <button type="button" className="big ghost" onClick={() => say(voice)}>
-              Hear yourself
+            <button type="button" className="big ghost" aria-pressed={on('voice')} onClick={() => say('voice')}>
+              <Icon name={on('voice') ? 'stop' : 'play'} /> Hear yourself
             </button>
             <button type="button" className="big ghost" onClick={onAgain}>
               Say it again

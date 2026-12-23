@@ -68,9 +68,10 @@ function Kept({ p }: { p: SavedPiece }) {
           <button
             type="button"
             className="big"
+            aria-pressed={speaker.playing}
             onClick={() => (speaker.playing ? speaker.hush() : void speaker.say(grid, onHead))}
           >
-            <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : 'Hear it finished'}
+            <Icon name={speaker.playing ? 'stop' : 'play'} /> Hear it finished
           </button>
           <button type="button" className="big ghost" onClick={print(saveFrame)}>
             <Icon name="print" /> Print it to frame

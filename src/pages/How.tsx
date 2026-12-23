@@ -29,13 +29,13 @@ export function How() {
       <div className="page how">
         <h1>How cloth remembers a voice</h1>
         <div className="row">
-          <button type="button" className="big" onClick={() => say('cloth')}>
+          <button type="button" className="big" aria-pressed={on('cloth')} onClick={() => say('cloth')}>
             <Icon name={on('cloth') ? 'stop' : 'play'} /> The stitches
           </button>
-          <button type="button" className="big ghost" onClick={() => say('plain')}>
+          <button type="button" className="big ghost" aria-pressed={on('plain')} onClick={() => say('plain')}>
             <Icon name={on('plain') ? 'stop' : 'play'} /> The stitches, played plainly
           </button>
-          <button type="button" className="big ghost" onClick={() => say('voice')}>
+          <button type="button" className="big ghost" aria-pressed={on('voice')} onClick={() => say('voice')}>
             <Icon name={on('voice') ? 'stop' : 'play'} /> The recording they came from
           </button>
         </div>
