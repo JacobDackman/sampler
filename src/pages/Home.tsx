@@ -1,0 +1,207 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GUTTER, STRIP, layPiece } from '../engine/layout.ts'
+import { run } from '../lib/engine.ts'
+import { markSpan, stitchedVoice, stripSpan } from '../lib/progress.ts'
+import { SAMPLES, sample } from '../lib/samples.ts'
+import { gridOf, useShelf } from '../lib/store.ts'
+import { STRIP_SECONDS } from '../lib/trim.ts'
+import { useSpeaker } from '../lib/voice.ts'
+import { Cloth, moveHead } from '../ui/Cloth.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { Link } from '../ui/route.tsx'
+import { useTheme } from '../ui/theme.ts'
+
+export function Home() {
+  const [id, setId] = useState('fortune')
+  const s = sample(id)
+  useTheme(s.set)
+  const grid = useMemo(() => gridOf(s), [s])
+  const head = useRef<HTMLDivElement>(null)
+  const speaker = useSpeaker()
+  const { pieces } = useShelf()
+  const say = (g = grid) => (speaker.playing ? speaker.hush() : void speaker.say(g, (c) => moveHead(head.current, c, g.cols)))
+
+  return (
+    <>
+      <section className="hero">
+        <Cloth
+          grid={grid}
+          set={s.set}
+          headRef={head}
+          maxHeight="min(46vh, 30rem)"
+          label={`Cross-stitch of a voice saying “${s.text}”`}
+        />
+        <div className="hero-bar">
+          <button type="button" className="patch" onClick={() => say()}>
+            <Icon name={speaker.playing ? 'stop' : 'play'} size={28} />
+            {speaker.playing ? 'Stop' : 'Hear these stitches'}
+          </button>
+          <div className="hero-pick" role="group" aria-label="Other pieces">
+            {SAMPLES.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={o.id === id}
+                onClick={() => {
+                  speaker.hush()
+                  setId(o.id)
+                }}
+              >
+                {o.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="field pitch">
+        <h1>Stitch a voice. Then hear it again.</h1>
+        <div>
+          <p className="lead">
+            Say a few words and get a cross-stitch chart of them. When the cloth is finished, point a phone at it and it
+            speaks. No recording is kept anywhere. The stitches are the sound.
+          </p>
+          <div className="row">
+            <Link to="/make" className="big">
+              <Icon name="mic" /> Record a few words
+            </Link>
+            <Link to="/hear" className="big ghost">
+              <Icon name="photo" /> Hear a finished piece
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {pieces.length > 0 && (
+        <section className="page shelf">
+          <h2>On your table</h2>
+          <ul>
+            {pieces.map((p) => (
+              <li key={p.id}>
+                <Link to={`/piece/${p.id}`}>
+                  <Cloth grid={gridOf(p)} set={p.set} margin={2} label="" />
+                  <span>{p.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="page tale">
+        <section>
+          <SewDemo />
+          <div>
+            <h2>It fills in as you sew</h2>
+            <p>
+              Slide to sew. Every column is a fortieth of a second, so the voice arrives with the thread: first a breath,
+              then a word, then the sentence. Miss a few stitches and it still talks.
+            </p>
+          </div>
+        </section>
+        <section>
+          <Locks />
+          <div>
+            <h2>Send words nobody has heard</h2>
+            <p>
+              Seal a piece as a gift and the chart opens one strip at a time, each after the last is sewn. The person sewing
+              finds out what you said by making it.
+            </p>
+          </div>
+        </section>
+        <section>
+          <img src="/photos/mistakes.jpg" alt="A finished piece on a wooden table, sewn with a few mistakes" loading="lazy" width="1600" height="1200" />
+          <div>
+            <h2>Read by eye, not by lookup</h2>
+            <p>
+              A phone finds the border, counts its teeth, straightens the cloth and turns each stitch back into sound.
+              Nothing is matched against a database, so no service has to outlive the cloth.
+            </p>
+            <Link to="/hear#mistakes" className="big ghost">
+              Try it with this photo
+            </Link>
+          </div>
+        </section>
+      </div>
+    </>
+  )
+}
+
+/** Sew a piece with a slider and hear how far it has got. */
+function SewDemo() {
+  const s = sample('mother')
+  const grid = useMemo(() => gridOf(s), [s])
+  const piece = useMemo(() => layPiece(grid), [grid])
+  const strips = grid.cols / STRIP
+  const [sewn, setSewn] = useState(4)
+  const done = useMemo(() => {
+    let d: Uint8Array = new Uint8Array(piece.threads.length)
+    for (let n = 0; n < sewn; n++) d = markSpan(piece, d, stripSpan(n, strips), 1)
+    return d
+  }, [piece, sewn, strips])
+  const head = useRef<HTMLDivElement>(null)
+  const speaker = useSpeaker()
+  const hear = () => {
+    if (speaker.playing) return speaker.hush()
+    void speaker.say(stitchedVoice(grid, done), (c) => moveHead(head.current, c > sewn * STRIP ? -1 : c, grid.cols))
+  }
+  return (
+    <div className="sew">
+      <Cloth grid={grid} set={s.set} done={done} margin={2} headRef={head} label={`A piece sewn ${sewn} strips of ${strips}`} />
+      <input
+        type="range"
+        className="sew-range"
+        min={1}
+        max={strips}
+        value={sewn}
+        aria-label="How much is sewn"
+        aria-valuetext={`${sewn} of ${strips} strips`}
+        onChange={(e) => {
+          speaker.hush()
+          setSewn(Number(e.target.value))
+        }}
+      />
+      <button type="button" className="big" onClick={hear}>
+        <Icon name={speaker.playing ? 'stop' : 'play'} />
+        {speaker.playing ? 'Stop' : `Hear ${(sewn * STRIP_SECONDS).toFixed(2)} seconds of it`}
+      </button>
+    </div>
+  )
+}
+
+/** A gift part-way open. */
+function Locks() {
+  const s = sample('love')
+  const grid = useMemo(() => gridOf(s), [s])
+  const box = useRef<HTMLDivElement>(null)
+  const open = 5
+  useEffect(() => {
+    let live = true
+    void run('cloth', { piece: layPiece(grid), set: s.set, cell: 12, margin: 0 }).then((p) => {
+      if (!live) return
+      const pic = new ImageData(p.data as Uint8ClampedArray<ArrayBuffer>, p.width, p.height)
+      box.current?.querySelectorAll('canvas').forEach((c, n) => {
+        c.width = STRIP * 12
+        c.height = p.height
+        c.getContext('2d')!.putImageData(pic, -(GUTTER + n * STRIP) * 12, 0)
+      })
+    })
+    return () => {
+      live = false
+    }
+  }, [grid, s.set])
+  return (
+    <div className="locks" ref={box} role="img" aria-label="A gift with five strips open and eight still locked">
+      {Array.from({ length: grid.cols / STRIP }, (_, n) =>
+        n < open ? (
+          <span key={n}>
+            <canvas />
+          </span>
+        ) : (
+          <i key={n}>
+            <Icon name="lock" size={21} />
+          </i>
+        ),
+      )}
+    </div>
+  )
+}

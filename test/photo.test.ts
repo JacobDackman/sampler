@@ -1,0 +1,54 @@
+import { describe, expect, test } from 'vitest'
+import { drawCloth, type Picture } from '../src/engine/cloth.ts'
+import { layPiece, readPiece } from '../src/engine/layout.ts'
+import { PhotoError, readPhoto, type Quad } from '../src/engine/photo.ts'
+import { threadSet } from '../src/engine/threads.ts'
+import { SAMPLES } from '../src/lib/samples.ts'
+import { gridOf } from '../src/lib/store.ts'
+
+const cloth = (i: number, margin = 6): Picture => {
+  const s = SAMPLES[i]
+  return drawCloth(layPiece(gridOf(s)), threadSet(s.set), { cell: 10, margin, seed: i + 3 })
+}
+const turn = (p: Picture): Picture => {
+  const data = new Uint8ClampedArray(p.data.length)
+  const n = p.width * p.height
+  for (let i = 0; i < n; i++) data.set(p.data.subarray(i * 4, i * 4 + 4), (n - 1 - i) * 4)
+  return { ...p, data }
+}
+const wrong = (i: number, p: Picture, corners?: Quad) => {
+  const want = gridOf(SAMPLES[i])
+  const got = readPiece(readPhoto(p, corners).piece)
+  expect(got.cols).toBe(want.cols)
+  return got.cells.reduce((n, v, k) => n + (v !== want.cells[k] ? 1 : 0), 0) / want.cells.length
+}
+
+describe('reading a picture of cloth', () => {
+  test.each(SAMPLES.map((s, i) => [s.text, i] as const))('“%s”', (_, i) => {
+    expect(wrong(i, cloth(i))).toBeLessThan(0.01)
+  })
+  test('upside down', () => {
+    expect(wrong(0, turn(cloth(0)))).toBeLessThan(0.01)
+  })
+  test('in warm light that falls off to one side', () => {
+    const p = cloth(2)
+    for (let i = 0; i < p.data.length; i += 4) {
+      const k = 0.55 + (0.45 * ((i / 4) % p.width)) / p.width
+      p.data[i] *= k
+      p.data[i + 1] *= k * 0.92
+      p.data[i + 2] *= k * 0.72
+    }
+    expect(wrong(2, p)).toBeLessThan(0.02)
+  })
+  test('with corners placed by hand, roughly', () => {
+    const p = cloth(1)
+    const [l, t, r, b] = [66, 58, p.width - 62, p.height - 67]
+    expect(wrong(1, p, [[l, t], [r, t + 4], [r - 3, b], [l + 5, b]])).toBeLessThan(0.02)
+  })
+  test('says so when there is no piece in the picture', () => {
+    const blank: Picture = { width: 400, height: 300, data: new Uint8ClampedArray(400 * 300 * 4).fill(200) }
+    expect(() => readPhoto(blank)).toThrow(PhotoError)
+    const noise = blank.data.map((_, i) => (i % 4 === 3 ? 255 : (Math.sin(i * 78.233) * 43758.5453) & 255))
+    expect(() => readPhoto({ ...blank, data: noise })).toThrow(PhotoError)
+  })
+})

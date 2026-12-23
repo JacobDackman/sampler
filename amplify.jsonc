@@ -1,0 +1,21 @@
+{
+  "name": "sampler",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // A gift link such as /g/abc is a route inside the app, not a file.
+  "spa_fallback": "/index.html",
+  "backend": {
+    // Nobody signs in. A link is the only key there is (see migrations/).
+    "auth": {
+      "appName": "sampler",
+      "emailAndPassword": { "enabled": false }
+    }
+  }
+}

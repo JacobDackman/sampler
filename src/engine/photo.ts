@@ -81,13 +81,13 @@ export function homography(from: Point[], to: Point[]): H {
   return h
 }
 
-const project = (h: H, x: number, y: number): Point => {
+export const project = (h: H, x: number, y: number): Point => {
   const w = h[6] * x + h[7] * y + h[8]
   return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]
 }
 
 /** Border-line corner centres of a piece `w` stitches wide, in stitch units. */
-const cornersOf = (w: number): Point[] => [
+export const cornersOf = (w: number): Point[] => [
   [0.5, 0.5],
   [w - 0.5, 0.5],
   [w - 0.5, HEIGHT - 0.5],
@@ -160,7 +160,7 @@ function findIn(light: Light): Quad[] {
       for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(light.grey((x + 0.5) * scale, (y + 0.5) * scale, scale / 2))
     const around = boxMean(g, w, h, Math.round(Math.max(w, h) * 0.045))
     for (const k of [0.8, 0.68, 0.9]) {
-      let mask = new Uint8Array(w * h)
+      let mask: Uint8Array = new Uint8Array(w * h)
       for (let i = 0; i < mask.length; i++) mask[i] = g[i] < around[i] * k ? 1 : 0
       mask = close(mask, w, h, target > 600 ? 2 : 1)
       for (const comp of components(mask, w, h)) {
@@ -999,7 +999,7 @@ class Lamp {
     this.w = w
     this.k = [0, 1, 2].map((ch) => {
       let ws = spots.map(() => 1)
-      let sol = new Float64Array(6)
+      let sol: Float64Array = new Float64Array(6)
       for (let it = 0; it < 8; it++) {
         const A = Array.from({ length: 6 }, () => new Float64Array(7))
         spots.forEach((s, i) => {

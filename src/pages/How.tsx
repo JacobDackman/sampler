@@ -1,0 +1,103 @@
+import { useMemo, useRef, useState } from 'react'
+import { sample } from '../lib/samples.ts'
+import { gridOf } from '../lib/store.ts'
+import { useSpeaker } from '../lib/voice.ts'
+import { Cloth, moveHead } from '../ui/Cloth.tsx'
+import { Icon } from '../ui/Icon.tsx'
+import { useTheme } from '../ui/theme.ts'
+
+export function How() {
+  const s = sample('mother')
+  useTheme(s.set)
+  const grid = useMemo(() => gridOf(s), [s])
+  const head = useRef<HTMLDivElement>(null)
+  const speaker = useSpeaker()
+  const [which, setWhich] = useState<'cloth' | 'voice'>('cloth')
+  const say = (w: 'cloth' | 'voice') => {
+    if (speaker.playing && w === which) return speaker.hush()
+    setWhich(w)
+    void speaker.say(w === 'cloth' ? grid : `/voices/${s.id}.mp3`, (c) => moveHead(head.current, c, grid.cols))
+  }
+  const on = (w: 'cloth' | 'voice') => speaker.playing && which === w
+  return (
+    <>
+      <Cloth grid={grid} set={s.set} headRef={head} maxHeight="min(44vh, 24rem)" label={`Cross-stitch of “${s.text}”`} />
+      <div className="page how">
+        <h1>How cloth remembers a voice</h1>
+        <div className="row">
+          <button type="button" className="big" onClick={() => say('cloth')}>
+            <Icon name={on('cloth') ? 'stop' : 'play'} /> The stitches
+          </button>
+          <button type="button" className="big ghost" onClick={() => say('voice')}>
+            <Icon name={on('voice') ? 'stop' : 'play'} /> The recording they came from
+          </button>
+        </div>
+        <p className="lead">“{s.text}” Play both and judge the loss for yourself.</p>
+
+        <h2>What the stitches say</h2>
+        <p>
+          The large panel is 32 rows tall. Each row is one band of pitch, from 80 to 7,000 hertz, spaced the way hearing
+          is. Each column is 25 milliseconds. Bare cloth is quiet and the four shades step up in loudness, about eleven
+          decibels at a time.
+        </p>
+        <p>
+          The band beneath holds the melody: one stitch a column, higher when the voice is higher, missing when you breathe
+          or whisper an “s”. A voice is a buzz shaped by a mouth. The line gives the buzz and the panel gives the mouth.
+        </p>
+        <p>
+          The border is a ruler. Its teeth let a phone count the columns even when the cloth is bent, the dashed line keeps
+          the middle straight, and the colour blocks at each side show what every thread looks like in that light.
+        </p>
+
+        <h2>What it does not do</h2>
+        <p>
+          It does not look anything up, and it does not guess words. No model of speech is involved. If you sew the wrong
+          stitch, you hear the wrong stitch. That is why it sounds like a voice through a wall and not like a studio.
+        </p>
+
+        <h2>How well it works</h2>
+        <p>
+          We played 114 short clips by 40 readers, none used while building it, to a speech recogniser (Whisper base.en) and
+          counted the words it got wrong.
+        </p>
+        <table className="results">
+          <tbody>
+            <tr>
+              <th scope="row">The original recordings</th>
+              <td>8% wrong</td>
+            </tr>
+            <tr>
+              <th scope="row">Straight from the chart</th>
+              <td>15% wrong</td>
+            </tr>
+            <tr>
+              <th scope="row">From a photo, with one stitch in fifty sewn wrong</th>
+              <td>17% wrong</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. Real cloth will bring
+          surprises they did not.
+        </p>
+
+        <h2>Sealed gifts</h2>
+        <p>
+          Your browser cuts the chart into strips and locks each one with a key it makes up on the spot. The database gets
+          the locked strips and hands them out in order. The key is in the part of the link after the #, which browsers do
+          not send to servers. So the database has the strips and no key, and the link has the key and no strips.
+        </p>
+        <p>
+          The honesty is the stitcher’s. Nothing stops someone from ticking off a strip they have not sewn, except wanting to
+          do it properly. Gifts nobody opens for two years are deleted.
+        </p>
+
+        <h2>If this site is gone</h2>
+        <p>
+          The cloth does not need it. The rules for turning stitches into sound fit on one page, FORMAT.md, kept with the
+          open code. Anyone can write a new reader from that page alone.
+        </p>
+      </div>
+    </>
+  )
+}

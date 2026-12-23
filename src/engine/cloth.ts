@@ -17,7 +17,13 @@ export interface ClothOptions {
   seed?: number
   /** Only draw stitches this accepts (for half-finished pieces). */
   done?: (x: number, y: number) => boolean
+  /** Perfectly even cloth, so a piece can sit on a tiled background. */
+  plain?: boolean
+  /** Mark the stitches still to come with a faint printed cross. */
+  printed?: boolean
 }
+
+export const CLOTH: [number, number, number] = [252, 248, 238]
 
 function rng(seed: number) {
   let s = (seed * 2654435761) >>> 0 || 1
@@ -83,15 +89,8 @@ function stitchSprites(cell: number, seed: number) {
   return { size, pad, out }
 }
 
-export function drawCloth(piece: Piece, set: ThreadSet, o: ClothOptions): Picture {
-  const { cell, margin } = o
-  const cloth = o.cloth ?? [246, 241, 229]
-  const W = Math.round((piece.width + 2 * margin) * cell)
-  const H = Math.round((piece.height + 2 * margin) * cell)
-  const data = new Uint8ClampedArray(W * H * 4)
-  const rand = rng(o.seed ?? 11)
-
-  // One cell of evenweave: a basket of threads with a hole at each corner.
+/** One cell of evenweave: a basket of threads with a hole at each corner. */
+function weaveOf(cell: number): Float32Array {
   const weave = new Float32Array(cell * cell)
   for (let y = 0; y < cell; y++)
     for (let x = 0; x < cell; x++) {
@@ -100,10 +99,33 @@ export function drawCloth(piece: Piece, set: ThreadSet, o: ClothOptions): Pictur
       const hole = Math.exp(-((Math.min(u, 1 - u) ** 2 + Math.min(v, 1 - v) ** 2) / 0.0095))
       const over = Math.floor(u * 4) + (Math.floor(v * 4) % 2 ? 1 : 0)
       const strand = over % 2 ? Math.sin(((v * 4) % 1) * Math.PI) : Math.sin(((u * 4) % 1) * Math.PI)
-      weave[y * cell + x] = 0.945 + 0.055 * strand - 0.42 * hole
+      weave[y * cell + x] = 0.955 + 0.045 * strand - 0.42 * hole
     }
+  return weave
+}
+
+/** A single bare cell, for tiling cloth past the edge of a piece. */
+export function drawWeave(cell: number, cloth: [number, number, number] = CLOTH): Picture {
+  const weave = weaveOf(cell)
+  const data = new Uint8ClampedArray(cell * cell * 4)
+  for (let i = 0; i < weave.length; i++) {
+    for (let c = 0; c < 3; c++) data[i * 4 + c] = cloth[c] * weave[i]
+    data[i * 4 + 3] = 255
+  }
+  return { width: cell, height: cell, data }
+}
+
+export function drawCloth(piece: Piece, set: ThreadSet, o: ClothOptions): Picture {
+  const { cell, margin } = o
+  const cloth = o.cloth ?? CLOTH
+  const W = Math.round((piece.width + 2 * margin) * cell)
+  const H = Math.round((piece.height + 2 * margin) * cell)
+  const data = new Uint8ClampedArray(W * H * 4)
+  const rand = rng(o.seed ?? 11)
+
+  const weave = weaveOf(cell)
   const slub = new Float32Array(Math.ceil(H / cell) + Math.ceil(W / cell) + 2)
-  for (let i = 0; i < slub.length; i++) slub[i] = (rand() - 0.5) * 0.02
+  for (let i = 0; i < slub.length; i++) slub[i] = o.plain ? 0 : (rand() - 0.5) * 0.02
   for (let y = 0; y < H; y++) {
     const cy = Math.floor(y / cell)
     for (let x = 0; x < W; x++) {
@@ -123,8 +145,12 @@ export function drawCloth(piece: Piece, set: ThreadSet, o: ClothOptions): Pictur
       const th = piece.threads[sy * piece.width + sx]
       const pick = Math.floor(rand() * VARIANTS)
       const tone = 0.975 + rand() * 0.05
-      if (!th || (o.done && !o.done(sx, sy))) continue
+      if (!th) continue
       const [r, g, b] = set.threads[th - 1].rgb
+      if (o.done && !o.done(sx, sy)) {
+        if (o.printed) printMark(data, W, Math.round((sx + margin) * cell), Math.round((sy + margin) * cell), cell, [r, g, b])
+        continue
+      }
       const s = sp.out[pick]
       const ox = Math.round((sx + margin) * cell) - sp.pad
       const oy = Math.round((sy + margin) * cell) - sp.pad
@@ -143,4 +169,21 @@ export function drawCloth(piece: Piece, set: ThreadSet, o: ClothOptions): Pictur
         }
     }
   return { width: W, height: H, data }
+}
+
+/** The faint cross a printed kit shows where a stitch still has to go. */
+function printMark(data: Uint8ClampedArray, W: number, x0: number, y0: number, cell: number, rgb: number[]) {
+  const c = (cell - 1) / 2
+  const arm = cell * 0.27
+  const half = Math.max(0.55, cell * 0.05)
+  for (let y = 0; y < cell; y++)
+    for (let x = 0; x < cell; x++) {
+      const dx = Math.abs(x - c)
+      const dy = Math.abs(y - c)
+      if (dx > arm || dy > arm) continue
+      const a = 0.5 * Math.max(0, Math.min(1, half + 0.5 - Math.abs(dx - dy) / Math.SQRT2))
+      if (a <= 0) continue
+      const i = ((y0 + y) * W + x0 + x) * 4
+      for (let k = 0; k < 3; k++) data[i + k] = data[i + k] * (1 - a) + rgb[k] * a
+    }
 }

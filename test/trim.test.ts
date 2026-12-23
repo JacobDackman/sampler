@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest'
+import { layPiece } from '../src/engine/layout.ts'
+import { RATE } from '../src/engine/voice.ts'
+import { packBits, unpackBits } from '../src/lib/bytes.ts'
+import { countSpan, heardUntil, markSpan, stitchedVoice, stripSpan } from '../src/lib/progress.ts'
+import { SAMPLES } from '../src/lib/samples.ts'
+import { gridOf } from '../src/lib/store.ts'
+import { STRIP_SAMPLES, cut, findSpeech } from '../src/lib/trim.ts'
+
+const tone = (from: number, to: number, total: number) =>
+  Float32Array.from({ length: total * RATE }, (_, i) => (i > from * RATE && i < to * RATE ? Math.sin(i / 9) * 0.4 : Math.sin(i * 7.7) * 0.001))
+
+test('finds the words and leaves the silence', () => {
+  const w = findSpeech(tone(2, 3.1, 6))
+  expect(w.from / RATE).toBeLessThanOrEqual(2)
+  expect((w.from + w.strips * STRIP_SAMPLES) / RATE).toBeGreaterThanOrEqual(3.1)
+  expect(w.strips).toBeLessThanOrEqual(7)
+})
+test('never asks for more or less than a piece can hold', () => {
+  expect(findSpeech(tone(0, 7, 7)).strips).toBe(16)
+  expect(findSpeech(tone(1, 1.05, 2)).strips).toBeGreaterThanOrEqual(2)
+  expect(findSpeech(new Float32Array(100)).strips).toBe(2)
+  expect(cut(new Float32Array(100), { from: 0, strips: 3 }).length).toBe(3 * STRIP_SAMPLES)
+})
+test('strips cover the cloth exactly once', () => {
+  const p = layPiece(gridOf(SAMPLES[0]))
+  const n = p.cols / 10
+  const all = p.threads.filter(Boolean).length
+  let done: Uint8Array = new Uint8Array(p.threads.length)
+  let sum = 0
+  for (let i = 0; i < n; i++) {
+    sum += countSpan(p, done, stripSpan(i, n)).all
+    done = markSpan(p, done, stripSpan(i, n), 1)
+  }
+  expect(sum).toBe(all)
+  expect(done.filter(Boolean).length).toBe(all)
+  expect(unpackBits(packBits(done), done.length)).toEqual(done)
+})
+test('the voice reaches as far as the thread does', () => {
+  const g = gridOf(SAMPLES[0])
+  const p = layPiece(g)
+  const none: Uint8Array = new Uint8Array(p.threads.length)
+  expect(heardUntil(stitchedVoice(g, none))).toBe(0)
+  const two = markSpan(p, markSpan(p, none, stripSpan(0, 11), 1), stripSpan(1, 11), 1)
+  expect(heardUntil(stitchedVoice(g, two))).toBeLessThanOrEqual(20)
+  expect(stitchedVoice(g, none.map(() => 1))).toEqual(g)
+})

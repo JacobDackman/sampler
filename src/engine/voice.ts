@@ -437,7 +437,9 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
     }
   }
   const y = new Float32Array(len)
-  let peak = 1e-9
+  // Pieces peak between about 45 and 135 on this scale. Anything quieter is a
+  // barely started piece, and should sound like one instead of being turned up.
+  let peak = 60
   for (let i = 0; i < len; i++) {
     out[i] /= Math.max(norm[i], 1e-3)
     peak = Math.max(peak, Math.abs(out[i]))
