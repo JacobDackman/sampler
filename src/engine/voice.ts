@@ -280,6 +280,48 @@ function noiseSource(seed: number) {
   }
 }
 
+/**
+ * How much of a vowel is breath, by pitch: pairs of Hz and share of the power.
+ * Too much breath low down sounds scratchy; too little higher up, metallic.
+ * Tuned on recordings of real readers, then checked for lost words.
+ */
+const BREATH = [
+  [0, 0.002],
+  [300, 0.003],
+  [750, 0.03],
+  [1500, 0.15],
+  [2500, 0.28],
+  [3500, 0.4],
+  [4750, 0.75],
+  [6250, 0.95],
+  [8000, 1],
+]
+
+function breathAt(f: number): number {
+  let j = 0
+  while (j < BREATH.length - 2 && f > BREATH[j + 1][0]) j++
+  const [[f0, a], [f1, b]] = [BREATH[j], BREATH[j + 1]]
+  return a + ((b - a) * (f - f0)) / (f1 - f0)
+}
+
+/** In a vowel, this much of the breath comes in puffs, one per beat of the throat. */
+const PUFF = 0.35
+
+/**
+ * A small, fixed smear in time that grows with pitch, up to about
+ * half a millisecond. A throat never fires every harmonic at the same instant.
+ */
+function smear(half: number, binHz: number): Float64Array {
+  const rnd = noiseSource(99)
+  const out = new Float64Array(half + 1)
+  let delay = 0
+  for (let i = 1; i <= half; i++) {
+    delay = 0.97 * delay + 0.24 * rnd()
+    out[i] = out[i - 1] - 2 * Math.PI * binHz * delay * 0.0005 * Math.min(1, (i * binHz) / 2500)
+  }
+  return out
+}
+
 export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array {
   const hop = Math.round((RATE * spec.columnMs) / 1000)
   const len = g.cols * hop
@@ -313,6 +355,7 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
   /* 2. Excitation: a flat-spectrum buzz at the melody's pitch, plus breath. */
   const buzz = new Float64Array(len)
   const breath = new Float64Array(len)
+  const puffs = new Float64Array(len)
   const rnd = noiseSource(7)
   let phase = 0
   for (let i = 0; i < len; i++) {
@@ -330,6 +373,8 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
     const sum = Math.abs(sn) < 1e-6 ? K : (Math.sin(h * (2 * K + 1)) / sn - 1) / 2
     buzz[i] = sum * Math.sqrt(2 * f)
     breath[i] = rnd() * Math.sqrt(RATE / 2)
+    // The mean of cos⁴ is 3/8, so this keeps the breath as loud as it was.
+    puffs[i] = breath[i] * Math.sqrt(1 - PUFF + (PUFF * Math.cos(h) ** 4 * 8) / 3)
   }
 
   /* 3. Shape both by the stitched outline. */
@@ -365,6 +410,8 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
   const ci = new Float64Array(N)
   const band = new Float64Array(bands)
   const env = new Float64Array(half + 1)
+  const airy = Float64Array.from({ length: half + 1 }, (_, i) => breathAt((i * RATE) / N))
+  const late = smear(half, RATE / N)
   for (let s = -winLen / 2; s < len; s += step) {
     const p = (s + winLen / 2) / hop - 0.5
     const c0 = Math.max(0, Math.min(g.cols - 1, Math.floor(p)))
@@ -398,7 +445,7 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
       const k = s + i
       if (k >= 0 && k < len) {
         ar[i] = buzz[k] * w[i]
-        ai[i] = breath[k] * w[i]
+        ai[i] = (v > 0.5 ? puffs[k] : breath[k]) * w[i]
       }
     }
     fft(ar, ai)
@@ -410,13 +457,12 @@ export function decodeVoice(g: VoiceGrid, spec: CodecSpec = SPEC): Float32Array 
       const bi = (ai[i] - ai[j]) / 2
       const nr = (ai[i] + ai[j]) / 2
       const ni = (ar[j] - ar[i]) / 2
-      const f = (i * RATE) / N
-      // Real voices get breathier towards the top.
-      const hiss = v * (0.08 + 0.92 / (1 + Math.exp(-(f - 4200) / 500))) + (1 - v)
+      const hiss = v * airy[i] + (1 - v)
       const gb = Math.sqrt(Math.max(0, 1 - hiss)) * Math.sqrt(v)
       const gn = Math.sqrt(hiss)
-      const xr = br * gb + nr * gn
-      const xi = bi * gb + ni * gn
+      const [cs, sn] = [Math.cos(late[i]), Math.sin(late[i])]
+      const xr = (br * cs - bi * sn) * gb + nr * gn
+      const xi = (br * sn + bi * cs) * gb + ni * gn
       const m = Math.exp(cr[i])
       const hr = m * Math.cos(ci[i])
       const hi = m * Math.sin(ci[i])
