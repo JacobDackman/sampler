@@ -852,8 +852,9 @@ function bend(light: Light, m: Mesh) {
 /**
  * Cloth that lies flat at its border can still be pushed about in the middle.
  * Find the dashed horizon, and carry the middle of the mesh along with it.
+ * Returns how well the dashes matched, per stitch.
  */
-function level(light: Light, m: Mesh) {
+function level(light: Light, m: Mesh): number {
   const w = m.w
   const from = GUTTER
   const to = w - GUTTER
@@ -918,6 +919,7 @@ function level(light: Light, m: Mesh) {
   }
   let k = 0
   for (let q = 1; q < cost.length; q++) if (cost[q] > cost[k]) k = q
+  const found = cost[k] / n
   const xs = new Float64Array(n)
   const ys = new Float64Array(n)
   for (let i = n - 1; i >= 0; i--) {
@@ -950,6 +952,7 @@ function level(light: Light, m: Mesh) {
     }
   }
   m.inner = inner
+  return found
 }
 
 /** 0 at top and bottom, 1 at the horizon, and as smooth as cloth in between. */
@@ -1056,13 +1059,13 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
   const guesses = corners ? [corners] : findIn(light)
   if (!guesses.length) throw new PhotoError('no-border', 'No stitched border found in this photo.')
 
-  type Found = { score: number; m: Mesh }
+  type Found = { score: number; m: Mesh; side: number }
   let ways: Found[] = []
   for (const g of guesses) {
     const q = snapSides(light, g)
     const here: Found[] = []
     for (let turn = 0; turn < 2; turn++) {
-      let best: Found | null = null
+      const counts: Found[] = []
       for (const c of corners ? [q, corners] : [q]) {
         const r = [0, 1, 2, 3].map((i) => c[(i + turn) % 4]) as Quad
         if (signedArea(r) < 0) r.reverse()
@@ -1078,10 +1081,12 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
           if (w < guess * 0.6 || w > guess * 1.65) continue
           const m = rewidth(base, w)
           const score = (teeth(light, m, 'top').score + teeth(light, m, 'bottom').score + side) / 3
-          if (!best || score > best.score) best = { score, m }
+          counts.push({ score, m, side: turn })
         }
       }
-      if (best) here.push(best)
+      // Bent cloth can make two widths look nearly as good. Keep both for now.
+      const best = Math.max(...counts.map((f) => f.score))
+      here.push(...counts.filter((f) => f.score > best - 0.07).sort((a, b) => b.score - a.score).slice(0, 3))
     }
     if (here.length && (!ways.length || Math.max(...here.map((f) => f.score)) > Math.max(...ways.map((f) => f.score))))
       ways = here
@@ -1092,16 +1097,24 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
     throw new PhotoError('no-teeth', 'Found a shape, but could not count the stitches along its border.')
 
   // The border looks the same upside down, and a nearly square piece looks the
-  // same on its side. The thread key only makes sense one way up.
-  const tries: { reading: Reading; keyOrder: number }[] = []
-  for (const { m, score } of ways) {
+  // same on its side. The thread key only makes sense one way up. After that,
+  // the right width is the one where the horizon and the stitches fall into place.
+  const tries: Try[] = []
+  const wayUp: (boolean | undefined)[] = []
+  for (const { m, score, side } of ways) {
     if (score < top - 0.15) continue
     const drift = SIDES.map((k) => teeth(light, m, k))
     SIDES.forEach((k, i) => applyDrift(m, k, drift[i]))
     joinCorners(m)
-    for (const way of [turned(m), m]) tries.push(readWith(light, way))
+    const up = wayUp[side]
+    const a = up === false ? null : readWith(light, m)
+    const b = up === true ? null : readWith(light, turned(m))
+    if (a) tries.push(a)
+    if (b) tries.push(b)
+    if (a && b) wayUp[side] = a.keyOrder > b.keyOrder
   }
-  return tries.reduce((a, b) => (b.keyOrder > a.keyOrder ? b : a)).reading
+  const upright = Math.max(...tries.map((t) => t.keyOrder))
+  return tries.filter((t) => t.keyOrder > upright - 1).reduce((a, b) => (b.fit > a.fit ? b : a)).reading
 }
 
 /** The same mesh with the piece turned upside down. */
@@ -1119,9 +1132,17 @@ function turned(m: Mesh): Mesh {
 const signedArea = (q: Point[]) =>
   q.reduce((s, [x, y], i) => s + x * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * y, 0) / 2
 
-function readWith(light: Light, m: Mesh): { reading: Reading; keyOrder: number } {
+interface Try {
+  reading: Reading
+  /** Highest when the thread key runs light to dark. */
+  keyOrder: number
+  /** How well the inside of the piece agrees with this width. */
+  fit: number
+}
+
+function readWith(light: Light, m: Mesh): Try {
   bend(light, m)
-  level(light, m)
+  const horizon = level(light, m)
   const w = m.w
   const cols = w - 2 * GUTTER
   const sample = (x: number, y: number) => {
@@ -1209,5 +1230,10 @@ function readWith(light: Light, m: Mesh): { reading: Reading; keyOrder: number }
   keyOrder += 1 - grey(key[DARKEST])
   const border = Math.min(1, SIDES.reduce((s, k) => s + teeth(light, m, k).score, 0) / 4)
   const quad = cornersOf(w).map(([x, y]) => m.at(x, y)) as Quad
-  return { reading: { piece: { width: w, height: HEIGHT, cols, threads }, quad, border, clarity: clear / tints.length }, keyOrder }
+  const clarity = clear / tints.length
+  return {
+    reading: { piece: { width: w, height: HEIGHT, cols, threads }, quad, border, clarity },
+    keyOrder,
+    fit: horizon + clarity,
+  }
 }
