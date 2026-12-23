@@ -1246,8 +1246,8 @@ function readWith(light: Light, m: Mesh): Try {
     if (melody[x] >= 0) threads[(MELODY_TOP + MELODY_ROWS - 1 - melody[x]) * w + GUTTER + x] = MELODY_THREAD
   // Shades must get darker down the key; upside down they get lighter.
   let keyOrder = 0
-  for (let t = 1; t <= SHADES; t++) keyOrder += Math.sign(grey(key[t - 1]) - grey(key[t]) - 0.02)
-  keyOrder += 1 - grey(key[DARKEST])
+  for (let t = 1; t <= SHADES; t++) keyOrder += Math.sign(gray(key[t - 1]) - gray(key[t]) - 0.02)
+  keyOrder += 1 - gray(key[DARKEST])
   const sides = SIDES.map((k) => teeth(light, m, k).score)
   const border = Math.min(1, sides.reduce((s, v) => s + v, 0) / 4)
   const quad = cornersOf(w).map(([x, y]) => m.at(x, y)) as Quad
