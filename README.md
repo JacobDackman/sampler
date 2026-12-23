@@ -32,10 +32,10 @@ The app's own player starts from the same plain sound and finishes it with two s
 | Version | Words wrong |
 |---|---|
 | Original recordings | 5.3% |
-| Played from the chart | 9.5% |
+| Played from the chart | 10.1% |
 | Played from the chart plainly, without the networks | 11.0% |
 | Played from the chart by `docs/reader.py` | 13.6% |
-| Read from a photo, with sewing mistakes | 14.4% |
+| Read from a photo, with sewing mistakes | 13.2% |
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 

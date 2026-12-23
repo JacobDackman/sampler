@@ -92,7 +92,7 @@ export function How() {
             </tr>
             <tr>
               <th scope="row">From a photo, with one square in fifty sewn wrong</th>
-              <td>14% wrong</td>
+              <td>13% wrong</td>
             </tr>
           </tbody>
         </table>
