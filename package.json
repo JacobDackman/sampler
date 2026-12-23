@@ -12,6 +12,7 @@
   "dependencies": {
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "onnxruntime-web": "^1.31.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

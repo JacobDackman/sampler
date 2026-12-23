@@ -6,6 +6,7 @@ import { Home } from './pages/Home.tsx'
 import { How } from './pages/How.tsx'
 import { Make } from './pages/Make.tsx'
 import { PiecePage } from './pages/Piece.tsx'
+import { Fetching } from './ui/Fetching.tsx'
 import { Link, usePath } from './ui/route.tsx'
 
 const TITLES: Record<string, string> = {
@@ -68,6 +69,7 @@ export function App() {
       <main id="main" tabIndex={-1}>
         {page}
       </main>
+      <Fetching />
       <footer className="foot">
         <p>
           {a === 'g'

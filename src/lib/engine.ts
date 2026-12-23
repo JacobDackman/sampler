@@ -1,4 +1,5 @@
 /** Promise front for the worker. */
+import { useSyncExternalStore } from 'react'
 import type { Jobs } from './worker.ts'
 
 export class JobError extends Error {
@@ -9,6 +10,15 @@ export class JobError extends Error {
   }
 }
 
+/** How much of the player has arrived, 0 to 1. Null before anyone asked for it. */
+let share: number | null = null
+const watchers = new Set<() => void>()
+export const useShare = () =>
+  useSyncExternalStore(
+    (f) => (watchers.add(f), () => watchers.delete(f)),
+    () => share,
+  )
+
 type Waiting = { yes: (v: never) => void; no: (e: Error) => void }
 let worker: Worker | null = null
 let next = 1
@@ -18,6 +28,11 @@ function start(): Worker {
   const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   w.onmessage = (e) => {
     const { id, ok, value, reason, message } = e.data
+    if (e.data.share !== undefined) {
+      share = e.data.share
+      for (const f of watchers) f()
+      return
+    }
     const job = waiting.get(id)
     waiting.delete(id)
     if (ok) job?.yes(value as never)
@@ -32,7 +47,7 @@ function start(): Worker {
   return w
 }
 
-export function run<K extends keyof Jobs>(job: K, arg: Parameters<Jobs[K]>[0]): Promise<ReturnType<Jobs[K]>> {
+export function run<K extends keyof Jobs>(job: K, arg: Parameters<Jobs[K]>[0]): Promise<Awaited<ReturnType<Jobs[K]>>> {
   worker ??= start()
   const id = next++
   return new Promise((yes, no) => {

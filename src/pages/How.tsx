@@ -7,19 +7,22 @@ import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { useTheme } from '../ui/theme.ts'
 
+type Which = 'cloth' | 'plain' | 'voice'
+
 export function How() {
   const s = sample('mother')
   useTheme(s.set)
   const grid = useMemo(() => gridOf(s), [s])
   const head = useRef<HTMLDivElement>(null)
   const speaker = useSpeaker()
-  const [which, setWhich] = useState<'cloth' | 'voice'>('cloth')
-  const say = (w: 'cloth' | 'voice') => {
+  const [which, setWhich] = useState<Which>('cloth')
+  const say = (w: Which) => {
     if (speaker.playing && w === which) return speaker.hush()
     setWhich(w)
-    void speaker.say(w === 'cloth' ? grid : `/voices/${s.id}.mp3`, (c) => moveHead(head.current, c, grid.cols))
+    const what = w === 'voice' ? `/voices/${s.id}.mp3` : grid
+    void speaker.say(what, (c) => moveHead(head.current, c, grid.cols), w === 'plain')
   }
-  const on = (w: 'cloth' | 'voice') => speaker.playing && which === w
+  const on = (w: Which) => speaker.playing && which === w
   return (
     <>
       <Cloth grid={grid} set={s.set} headRef={head} maxHeight="min(44vh, 24rem)" label={`Cross-stitch of “${s.text}”`} />
@@ -29,11 +32,14 @@ export function How() {
           <button type="button" className="big" onClick={() => say('cloth')}>
             <Icon name={on('cloth') ? 'stop' : 'play'} /> The stitches
           </button>
+          <button type="button" className="big ghost" onClick={() => say('plain')}>
+            <Icon name={on('plain') ? 'stop' : 'play'} /> The stitches, played plainly
+          </button>
           <button type="button" className="big ghost" onClick={() => say('voice')}>
             <Icon name={on('voice') ? 'stop' : 'play'} /> The recording they came from
           </button>
         </div>
-        <p className="lead">“{s.text}” Play both and judge the loss for yourself.</p>
+        <p className="lead">“{s.text}” Play all three and judge the loss for yourself.</p>
 
         <h2>What the stitches say</h2>
         <p>
@@ -52,8 +58,20 @@ export function How() {
 
         <h2>What it does not do</h2>
         <p>
-          It does not look anything up, and it does not guess words. No model of speech is involved. If you sew the wrong
-          stitch, you hear the wrong stitch. That is why it sounds like a voice through a wall and not like a studio.
+          It does not look anything up, and it is never told the words or who is speaking. If you sew the wrong stitch, you
+          hear the wrong stitch.
+        </p>
+
+        <h2>Where the smoothness comes from</h2>
+        <p>
+          A chart has room for the outline of a voice and not for its grain. Played plainly, by the rules at the foot of
+          this page, it is understandable but buzzes like an old robot. So the app finishes it with two small neural
+          networks that run in your browser. They were trained on other people reading aloud. They get the stitches and
+          nothing else, and fill in the fine detail a voice with that outline would have.
+        </p>
+        <p>
+          So the timing, the tune and the shape of every sound are yours, and the grain is a good guess. The second button
+          plays the same stitches without the guess.
         </p>
 
         <h2>How well it works</h2>
@@ -70,7 +88,7 @@ export function How() {
             </tr>
             <tr>
               <th scope="row">Straight from the chart</th>
-              <td>11% wrong</td>
+              <td>10% wrong</td>
             </tr>
             <tr>
               <th scope="row">From a photo, with one square in fifty sewn wrong</th>

@@ -27,9 +27,9 @@ export interface Playing {
 }
 
 /** Play samples. `onTime` runs every frame with seconds since the start. */
-export function play(x: Float32Array, onTime?: (t: number) => void): Playing {
+export function play(x: Float32Array, rate: number, onTime?: (t: number) => void): Playing {
   const c = audio()
-  const buf = c.createBuffer(1, Math.max(1, x.length), RATE)
+  const buf = c.createBuffer(1, Math.max(1, x.length), rate)
   buf.copyToChannel(x as Float32Array<ArrayBuffer>, 0)
   const src = c.createBufferSource()
   src.buffer = buf

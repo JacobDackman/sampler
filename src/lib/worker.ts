@@ -1,9 +1,10 @@
-/** The heavy work, off the main thread. Nothing here talks to the network. */
+/** The heavy work, off the main thread. It fetches the player's own files and sends nothing. */
 import { drawCloth } from '../engine/cloth.ts'
 import type { Piece } from '../engine/layout.ts'
 import { PhotoError, readPhoto, type Quad } from '../engine/photo.ts'
 import { threadSet } from '../engine/threads.ts'
-import { decodeVoice, encodeVoice, type VoiceGrid } from '../engine/voice.ts'
+import { encodeVoice, type VoiceGrid } from '../engine/voice.ts'
+import { ready, speak, speakPlain } from './natural.ts'
 
 export interface ClothJob {
   piece: Piece
@@ -14,9 +15,16 @@ export interface ClothJob {
   done?: Uint8Array
 }
 
+const onShare = (share: number) => postMessage({ share })
+
 const jobs = {
   encode: (x: Float32Array) => encodeVoice(x),
-  decode: (g: VoiceGrid) => decodeVoice(g),
+  warm: (_: null) => ready(onShare).then(
+    () => true,
+    () => false,
+  ),
+  speak: (g: VoiceGrid) => speak(g, onShare),
+  plain: (g: VoiceGrid) => speakPlain(g),
   cloth: (j: ClothJob) => {
     const { piece, done } = j
     return drawCloth(piece, threadSet(j.set), {
@@ -32,10 +40,10 @@ const jobs = {
 }
 export type Jobs = typeof jobs
 
-self.onmessage = (e: MessageEvent<{ id: number; job: keyof Jobs; arg: never }>) => {
+self.onmessage = async (e: MessageEvent<{ id: number; job: keyof Jobs; arg: never }>) => {
   const { id, job, arg } = e.data
   try {
-    postMessage({ id, ok: true, value: jobs[job](arg) })
+    postMessage({ id, ok: true, value: await jobs[job](arg) })
   } catch (err) {
     postMessage({ id, ok: false, reason: err instanceof PhotoError ? err.reason : 'broken', message: String(err) })
   }

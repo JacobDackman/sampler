@@ -138,6 +138,26 @@ figcaption {
 .top nav a[aria-current] {
   box-shadow: 0 3px 0 var(--t5);
 }
+.fetching {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--t4);
+  color: #fff;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.fetching span {
+  display: block;
+  padding: 0.55rem var(--side) 0.45rem;
+}
+.fetching i {
+  display: block;
+  height: 4px;
+  background: var(--t5);
+}
 .foot {
   margin-top: 5rem;
   padding: 1.6rem var(--side) 2.4rem;

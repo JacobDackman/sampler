@@ -21,7 +21,9 @@ Say a few words and Sampler turns them into cross-stitch. Print the page and fra
 
 Each column is 25 ms. In the large panel, 32 rows are 32 bands of pitch and the four shades are loudness. The line below is the melody of the speech. Playing it back means making a buzz at that melody and shaping it the way the panel says a mouth did.
 
-The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to outlive this app. To check that it can, an AI agent that was given only that page wrote [docs/reader.py](docs/reader.py). It loses a few more words than the app's own player.
+The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to outlive this app. To check that it can, an AI agent that was given only that page wrote [docs/reader.py](docs/reader.py). It plays the chart plainly: understandable, and as buzzy as an old robot.
+
+The app's own player starts from the same plain sound and finishes it with two small neural networks that run in the browser. They get the chart and nothing else: no words, no recording, no speaker. They fill in the fine grain that a chart has no room for, so the timing, tune and shape of each sound come from the stitches and the grain is a good guess. "How it works" in the app plays both, so you can hear the difference. What they are and where they come from: [public/player](public/player/README.md).
 
 ## How well it works
 
@@ -30,13 +32,14 @@ The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to o
 | Version | Words wrong |
 |---|---|
 | Original recordings | 5.3% |
-| Played from the chart | 11.0% |
+| Played from the chart | 9.5% |
+| Played from the chart plainly, without the networks | 11.0% |
 | Played from the chart by `docs/reader.py` | 13.6% |
-| Read from a photo, with sewing mistakes | 14.2% |
+| Read from a photo, with sewing mistakes | 14.4% |
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 
-Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The new one is smoother and loses about as many words.
+Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
 
 The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
 
