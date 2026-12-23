@@ -1,6 +1,7 @@
 /** The heavy work, off the main thread. It fetches the player's own files and sends nothing. */
 import { drawCloth } from '../engine/cloth.ts'
 import type { Piece } from '../engine/layout.ts'
+import type { Share } from './engine.ts'
 import { PhotoError, readPhoto, type Quad } from '../engine/photo.ts'
 import { threadSet } from '../engine/threads.ts'
 import { encodeVoice, type VoiceGrid } from '../engine/voice.ts'
@@ -15,7 +16,7 @@ export interface ClothJob {
   done?: Uint8Array
 }
 
-const onShare = (share: number | null) => postMessage({ share })
+const onShare = (share: Share) => postMessage({ share })
 
 const jobs = {
   encode: (x: Float32Array) => encodeVoice(x),

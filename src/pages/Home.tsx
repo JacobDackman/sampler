@@ -59,7 +59,7 @@ export function Home() {
         <div>
           <p className="lead">
             Say a few words and they turn into cross-stitch. Print them to frame tonight, or sew them by hand. Point a
-            phone at either and it speaks. No recording is kept anywhere. The stitches are the sound.
+            phone at either and it speaks. No recording is kept anywhere. The voice comes out of the stitches.
           </p>
           <div className="row">
             <Link to="/make" className="big">

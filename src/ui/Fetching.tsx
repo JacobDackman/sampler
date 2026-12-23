@@ -13,6 +13,12 @@ export function Fetching() {
     window.addEventListener('load', go, { once: true })
     return () => window.removeEventListener('load', go)
   }, [])
+  if (share === 'failed')
+    return (
+      <p className="fetching" role="status">
+        <span>The full voice player did not arrive, so voices sound plainer. The next play tries again.</span>
+      </p>
+    )
   if (share === null || share >= 1) return null
   return (
     <p className="fetching" role="status">

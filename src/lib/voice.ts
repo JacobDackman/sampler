@@ -34,7 +34,7 @@ const load = (url: string) => {
 export function usePlayLabel(s: Speaker): (idle: string) => string {
   const share = useShare()
   return (idle) =>
-    s.waiting && share !== null && share < 1 ? `Fetching the voice, ${Math.floor(share * 100)}%` : s.playing ? 'Stop' : idle
+    s.waiting && typeof share === 'number' && share < 1 ? `Fetching the voice, ${Math.floor(share * 100)}%` : s.playing ? 'Stop' : idle
 }
 
 export function useSpeaker(): Speaker {

@@ -11,7 +11,8 @@ export class JobError extends Error {
 }
 
 /** How much of the player has arrived, 0 to 1. Null before anyone asked for it. */
-let share: number | null = null
+export type Share = number | null | 'failed'
+let share: Share = null
 const watchers = new Set<() => void>()
 export const useShare = () =>
   useSyncExternalStore(

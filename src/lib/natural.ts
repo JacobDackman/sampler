@@ -1,5 +1,6 @@
 /** Loads and runs the natural player's two networks, inside the worker. */
 import * as ort from 'onnxruntime-web/wasm'
+import type { Share } from './engine.ts'
 import { FEATURES, NATURAL_RATE, NOISE, describe, framesOf, holdTo, noiseFor, toSound } from '../engine/natural.ts'
 import { RATE, decodeVoice, type VoiceGrid } from '../engine/voice.ts'
 
@@ -61,12 +62,12 @@ async function load(onShare: (share: number) => void, off: AbortController): Pro
 }
 
 /** Fetch the player ahead of time. Failing is fine: the plain one still works. */
-export function ready(onShare: (share: number | null) => void): Promise<Nets> {
+export function ready(onShare: (share: Share) => void): Promise<Nets> {
   const off = new AbortController()
   nets ??= load(onShare, off).catch((e) => {
     nets = null
     off.abort()
-    onShare(null)
+    onShare('failed')
     throw e
   })
   return nets
@@ -74,7 +75,7 @@ export function ready(onShare: (share: number | null) => void): Promise<Nets> {
 
 export const speakPlain = (g: VoiceGrid): Sound => ({ samples: decodeVoice(g), rate: RATE })
 
-export async function speak(g: VoiceGrid, onShare: (share: number | null) => void): Promise<Sound> {
+export async function speak(g: VoiceGrid, onShare: (share: Share) => void): Promise<Sound> {
   let n: Nets
   try {
     n = await ready(onShare)
