@@ -10,7 +10,7 @@ export interface Sound {
 }
 
 /** Bump this when a file in public/player changes. */
-const VERSION = '2'
+const VERSION = '3'
 const FILES = ['shape', 'vocos', 'runtime'].map((f) => `/player/${f}.gz?${VERSION}`)
 const BYTES = __PLAYER_BYTES__
 

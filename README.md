@@ -27,19 +27,21 @@ The app's own player starts from the same plain sound and finishes it with two s
 
 ## How well it works
 
-213 clips of two to four seconds, by 17 readers in LibriSpeech test-clean. We had not used any of these clips while building the codec, the player or the photo reader, though the same readers appear in the clips we did use. A speech recognizer (faster-whisper, `base.en`) transcribed each version.
+213 clips of two to four seconds, by 17 readers in LibriSpeech test-clean. None of these clips was used to build the codec or the photo reader, or to train the networks, though the same readers appear in clips we did use for the codec and the photo reader. We did use them to choose between versions of the networks and to set one number in the player, so the two rows with networks may flatter them a little. A speech recognizer (faster-whisper, `base.en`, its standard settings) transcribed each version, and [UTMOS](https://github.com/sarulab-speech/UTMOS22), a program trained on listeners' ratings, scored how natural it sounds from 1 to 5.
 
-| Version | Words wrong |
-|---|---|
-| Original recordings | 5.3% |
-| Played from the chart | 10.1% |
-| Played from the chart plainly, without the networks | 11.0% |
-| Played from the chart by `docs/reader.py` | 13.6% |
-| Read from a photo, with sewing mistakes | 13.2% |
+| Version | Words wrong | Naturalness |
+|---|---|---|
+| Original recordings | 5.6% | 4.05 |
+| Played from the chart | 10.2% | 3.57 |
+| Read from a photo, with sewing mistakes | 12.0% | 3.34 |
+| Played from the chart plainly, without the networks | 9.9% | 1.95 |
+| Played from the chart by `docs/reader.py` | 11.6% | |
+
+So the words come from the stitches, and the networks make them sound like a person.
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 
-Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
+Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player and with the recognizer’s second tries turned off, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
 
 The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
 

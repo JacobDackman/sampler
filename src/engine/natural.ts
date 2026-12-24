@@ -120,9 +120,9 @@ export function noiseFor(frames: number): Float32Array {
 /**
  * How far the first network's picture is pulled back towards the plain one.
  * Left alone it sounds natural but strays from the outline on the cloth and
- * blurs some words. This much keeps the words and loses none of the smoothness.
+ * blurs some words. This much wins them back and costs little smoothness.
  */
-const HOLD = 0.3
+const HOLD = 0.4
 
 /** The plain player's sound, as the same kind of picture the network draws. */
 function pictureOf(x: Float32Array, frames: number): Float32Array {

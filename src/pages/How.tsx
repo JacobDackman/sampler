@@ -76,7 +76,7 @@ export function How() {
 
         <h2>How well it works</h2>
         <p>
-          We took 213 short clips by 17 readers, none of them used while building it, played them to a speech recognizer
+          We took 213 short clips by 17 readers, none of them used to train it, played them to a speech recognizer
           (Whisper base.en) and counted the words it got wrong. The four samples on the first page are among the clearest
           we found, so expect a little less from yours.
         </p>
@@ -84,7 +84,7 @@ export function How() {
           <tbody>
             <tr>
               <th scope="row">The original recordings</th>
-              <td>5% wrong</td>
+              <td>6% wrong</td>
             </tr>
             <tr>
               <th scope="row">Straight from the chart</th>
@@ -92,7 +92,7 @@ export function How() {
             </tr>
             <tr>
               <th scope="row">From a photo, with one square in fifty sewn wrong</th>
-              <td>13% wrong</td>
+              <td>12% wrong</td>
             </tr>
           </tbody>
         </table>
