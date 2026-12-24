@@ -15,10 +15,14 @@ export const usePath = () =>
     () => location.pathname,
   )
 
+/** Scroll to the part of the page that the address names after its #, if there is one. */
+export const toAnchor = () => document.getElementById(location.hash.slice(1))?.scrollIntoView()
+
 export function go(to: string) {
   history.pushState(null, '', to)
   tell()
   scrollTo(0, 0)
+  requestAnimationFrame(toAnchor)
 }
 
 export function Link({ to, ...rest }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {

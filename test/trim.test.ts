@@ -5,7 +5,7 @@ import { packBits, unpackBits } from '../src/lib/bytes.ts'
 import { countSpan, heardUntil, markSpan, stitchedVoice, stripSpan } from '../src/lib/progress.ts'
 import { SAMPLES } from '../src/lib/samples.ts'
 import { gridOf } from '../src/lib/store.ts'
-import { STRIP_SAMPLES, cut, findSpeech } from '../src/lib/trim.ts'
+import { STRIP_SAMPLES, cut, findSpeech, hasWords, justHeard } from '../src/lib/trim.ts'
 
 const tone = (from: number, to: number, total: number) =>
   Float32Array.from({ length: total * RATE }, (_, i) => (i > from * RATE && i < to * RATE ? Math.sin(i / 9) * 0.4 : Math.sin(i * 7.7) * 0.001))
@@ -21,6 +21,18 @@ test('never asks for more or less than a piece can hold', () => {
   expect(findSpeech(tone(1, 1.05, 2)).strips).toBeGreaterThanOrEqual(2)
   expect(findSpeech(new Float32Array(100)).strips).toBe(2)
   expect(cut(new Float32Array(100), { from: 0, strips: 3 }).length).toBe(3 * STRIP_SAMPLES)
+})
+test('keeps the words that were just heard, however long the recording', () => {
+  const w = justHeard(tone(150, 152, 180), 152.4 * RATE)
+  expect(w.from / RATE).toBeGreaterThan(149.5)
+  expect(w.from / RATE).toBeLessThanOrEqual(150)
+  expect((w.from + w.strips * STRIP_SAMPLES) / RATE).toBeGreaterThanOrEqual(152)
+  expect(justHeard(tone(0.2, 0.9, 10), 0.5 * RATE).from).toBeLessThanOrEqual(0.2 * RATE)
+})
+test('tells words from the hiss between them', () => {
+  const x = tone(2, 3, 20)
+  expect(hasWords(x, { from: 2.5 * RATE, strips: 4 })).toBe(true)
+  expect(hasWords(x, { from: 8 * RATE, strips: 16 })).toBe(false)
 })
 test('strips cover the cloth exactly once', () => {
   const p = layPiece(gridOf(SAMPLES[0]))

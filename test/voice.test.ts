@@ -53,6 +53,7 @@ describe('voice to stitches and back', () => {
     const y = decodeVoice({ cols: 40, cells: new Uint8Array(40 * VOICE_ROWS), melody: new Int8Array(40).fill(-1) })
     expect(y.length).toBe(RATE)
     expect(Math.max(...y.map(Math.abs))).toBeLessThan(0.005)
+    expect(encodeVoice(new Float32Array(RATE)).cells.every((v) => v === 0)).toBe(true)
   })
   test('a piece holds exactly the grid it was made from', () => {
     for (const s of SAMPLES) {

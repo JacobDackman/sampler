@@ -7,3 +7,5 @@ public/player/runtime.gz
 
 .secrets/
 /amplify.local.json
+__pycache__
+*.tsbuildinfo

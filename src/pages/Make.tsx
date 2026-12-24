@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as Press } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { layPiece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
 import { chartOf } from '../engine/mend.ts'
@@ -9,11 +9,12 @@ import { mendWeights } from '../lib/mend.ts'
 import { hoursFor, sizeOn, threadCounts } from '../lib/progress.ts'
 import { sample } from '../lib/samples.ts'
 import { gridOf, packGrid, putPiece } from '../lib/store.ts'
-import { STRIP_SAMPLES, STRIP_SECONDS, clampStrips, cut, findSpeech, loudness, type Window } from '../lib/trim.ts'
+import { cut, findSpeech, hasWords, type Window } from '../lib/trim.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { SetPicker } from '../ui/Threads.tsx'
+import { Trim } from '../ui/Trim.tsx'
 import { go } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
@@ -26,6 +27,8 @@ interface Taken {
 
 /** Longest take. The piece itself holds four seconds of it. */
 const TAKE = 8
+/** Samples in the shortest take worth a piece. */
+const SHORTEST = RATE / 4
 
 export function Make() {
   const [set, setSet] = useState('harbour')
@@ -56,6 +59,7 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
         found ? 'There is no sound in that file.' : 'That came out silent. Check that the right microphone is on, then try again.',
       )
     }
+    if (x.length < SHORTEST) return setTrouble('That is too short to hold a word. A piece needs half a second or more.')
     onTake({ take: x, found, weights: await mendWeights() })
   }
   const begin = async () => {
@@ -87,7 +91,7 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
     if (!f) return
     setTrouble('')
     try {
-      await accept((await toSamples(f)).slice(0, RATE * 60), true)
+      await accept(await toSamples(f), true)
     } catch {
       setTrouble(`${f.name} is not a sound this browser can open. MP3, M4A and WAV usually work.`)
     }
@@ -207,8 +211,16 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
   const [full, setFull] = useState(false)
   const speaker = useSpeaker()
   const head = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLHeadingElement>(null)
+  // The button that led here is gone, so the keyboard and screen readers continue from the new heading.
+  useEffect(() => top.current?.focus({ preventScroll: true }), [])
   const voice = useMemo(() => cut(take, win), [take, win])
-  const { grid, mended } = useMemo(() => chartOf(voice, weights), [voice, weights])
+  const words = useMemo(() => hasWords(take, win), [take, win])
+  const { grid, mended } = useMemo(
+    // The hiss between words would fill the cloth, because a chart is drawn at a steady level.
+    () => (words ? chartOf(voice, weights) : chartOf(new Float32Array(voice.length), null)),
+    [voice, words, weights],
+  )
   const piece = useMemo(() => layPiece(grid), [grid])
   const total = useMemo(() => threadCounts(piece).reduce((a, b) => a + b), [piece])
   const size = sizeOn(piece, 14)
@@ -239,7 +251,9 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
       <Cloth grid={grid} set={set} headRef={head} maxHeight="min(46vh, 26rem)" label="Your voice as cross-stitch" />
       <div className="page cut">
         <div className="cut-main">
-          <h1>{found ? 'Here they are in thread' : 'Here you are in thread'}</h1>
+          <h1 ref={top} tabIndex={-1}>
+            {found ? 'Here they are in thread' : 'Here you are in thread'}
+          </h1>
           <Trim take={take} win={win} onWin={setWin} />
           <div className="row">
             <button type="button" className="big" aria-pressed={on('stitches')} onClick={() => say('stitches')}>
@@ -252,7 +266,12 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
               {found ? 'Open another' : 'Say it again'}
             </button>
           </div>
-          {mended && (
+          {!words && (
+            <p role="status" className="small">
+              Nobody speaks in this part, so the cloth stays bare. Move the box to the words.
+            </p>
+          )}
+          {words && mended && (
             <p className="small">
               This voice came through a phone, which cuts off its top. The app worked out what is missing and stitched that
               too.
@@ -260,7 +279,7 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
           )}
           <p className="small">
             {found
-              ? 'Slide the window to the words you want. Stitches sound grainier than the original, and a noisy call can lose a word.'
+              ? 'Stitches sound grainier than the original, and a noisy call can lose a word.'
               : 'Stitches sound grainier than you do. If a word is lost, try again slower and closer, with less noise around you.'}
           </p>
         </div>
@@ -288,7 +307,7 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
             Name it
             <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Goodnight from Dad" />
           </label>
-          <button type="button" className="big wide" onClick={keep}>
+          <button type="button" className="big wide" onClick={keep} disabled={!words}>
             Keep this piece <Icon name="next" />
           </button>
           {full && (
@@ -299,67 +318,5 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
         </div>
       </div>
     </>
-  )
-}
-
-/** The take as bars, with a window you can slide, stretch and shrink in quarter seconds. */
-function Trim({ take, win, onWin }: { take: Float32Array; win: Window; onWin: (w: Window) => void }) {
-  const box = useRef<HTMLDivElement>(null)
-  const grip = useRef<{ x: number; from: number } | null>(null)
-  const length = Math.max(take.length, win.from + win.strips * STRIP_SAMPLES)
-  const bars = useMemo(() => {
-    const n = 120
-    const x = new Float32Array(length)
-    x.set(take)
-    return [...loudness(x, Math.ceil(length / n))]
-  }, [take, length])
-  const last = Math.max(0, take.length - STRIP_SAMPLES)
-  const slide = (from: number) => onWin({ ...win, from: Math.round(Math.max(0, Math.min(last, from))) })
-  const down = (e: Press<HTMLDivElement>) => {
-    grip.current = { x: e.clientX, from: win.from }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  const move = (e: Press<HTMLDivElement>) => {
-    if (grip.current) slide(grip.current.from + ((e.clientX - grip.current.x) / box.current!.clientWidth) * length)
-  }
-  const seconds = (win.from / RATE).toFixed(2)
-  return (
-    <div className="trim">
-      <div className="trim-bars" ref={box}>
-        {bars.map((v, i) => (
-          <i key={i} style={{ height: `${Math.max(3, Math.sqrt(v) * 100)}%` }} />
-        ))}
-        <div
-          className="trim-window"
-          role="slider"
-          tabIndex={0}
-          aria-label="Where the piece starts, in seconds"
-          aria-valuemin={0}
-          aria-valuemax={Number((last / RATE).toFixed(2))}
-          aria-valuenow={Number(seconds)}
-          style={{ left: `${(100 * win.from) / length}%`, width: `${(100 * win.strips * STRIP_SAMPLES) / length}%` }}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={() => (grip.current = null)}
-          onPointerCancel={() => (grip.current = null)}
-          onKeyDown={(e) => {
-            const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
-            if (!d) return
-            e.preventDefault()
-            slide(win.from + d * RATE * 0.05)
-          }}
-        />
-      </div>
-      <div className="trim-size">
-        <button type="button" aria-label="A quarter second shorter" onClick={() => onWin({ ...win, strips: clampStrips(win.strips - 1) })}>
-          −
-        </button>
-        <output>{(win.strips * STRIP_SECONDS).toFixed(2)} seconds</output>
-        <button type="button" aria-label="A quarter second longer" onClick={() => onWin({ ...win, strips: clampStrips(win.strips + 1) })}>
-          +
-        </button>
-        <span className="small">Drag the box to choose which words to keep.</span>
-      </div>
-    </div>
   )
 }

@@ -251,7 +251,9 @@ function Sent({ p, gift }: { p: SavedPiece; gift: GiftKeys }) {
           {!sure
             ? 'Take it back'
             : typeof progress === 'object' && progress?.opened
-              ? `Sure? ${gift.to} keeps ${progress.opened} of ${progress.strips} strips and can never open the rest`
+              ? progress.opened === progress.strips
+                ? `Sure? ${gift.to} has opened every strip and keeps them, but the link will stop working`
+                : `Sure? ${gift.to} keeps ${progress.opened} of ${progress.strips} strips and can never open the rest`
               : 'Sure? The link will stop working'}
         </button>
       </div>

@@ -558,6 +558,43 @@ button,
 .trim-window:active {
   cursor: grabbing;
 }
+.whole {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 1.4rem;
+}
+.whole-bars {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 3.5rem;
+  overflow: hidden;
+  background: #f1f3f6;
+  cursor: pointer;
+  touch-action: none;
+}
+.whole-bars i {
+  flex: 1;
+  background: var(--t2);
+}
+.whole-bars b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 6px;
+  border: 3px solid var(--t5);
+}
+.whole-bars em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--t4);
+}
+.whole-bars em[hidden] {
+  display: none;
+}
 .trim-size {
   display: flex;
   flex-wrap: wrap;

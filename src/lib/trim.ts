@@ -27,12 +27,15 @@ export function loudness(x: Float32Array, step = RATE / 100): Float32Array {
   return out.map((v) => v / top)
 }
 
+/** Speech is louder than this, next to the loudest moment of the recording. */
+const FAINT = 0.045
+
 /** The shortest run of strips that holds the speech, with a little air around it. */
 export function findSpeech(x: Float32Array): Window {
   const l = loudness(x)
   const step = RATE / 100
   const quiet = [...l].sort((a, b) => a - b)[Math.floor(l.length * 0.15)] ?? 0
-  const bar = Math.max(0.045, Math.min(0.25, quiet * 3))
+  const bar = Math.max(FAINT, Math.min(0.25, quiet * 3))
   let a = l.findIndex((v) => v > bar)
   if (a < 0) return { from: 0, strips: clampStrips(Math.ceil(x.length / STRIP_SAMPLES)) }
   let b = l.length - 1
@@ -42,6 +45,20 @@ export function findSpeech(x: Float32Array): Window {
   const strips = clampStrips(Math.ceil(((b - a) * step) / STRIP_SAMPLES))
   const spare = strips * STRIP_SAMPLES - (b - a) * step
   return { from: Math.max(0, Math.round(a * step - Math.max(0, spare) / 2)), strips }
+}
+
+/** The words that ended at `end`, as much of them as a piece can hold. */
+export function justHeard(x: Float32Array, end: number): Window {
+  const from = Math.max(0, Math.round(end) - MAX_STRIPS * STRIP_SAMPLES)
+  const w = findSpeech(x.subarray(from, Math.round(end)))
+  return { ...w, from: from + w.from }
+}
+
+/** False when a window holds only the hiss between words. */
+export function hasWords(x: Float32Array, w: Window): boolean {
+  const steps = STRIP_SAMPLES / (RATE / 100)
+  const a = Math.floor(w.from / (RATE / 100))
+  return loudness(x).subarray(a, a + w.strips * steps).some((v) => v > FAINT)
 }
 
 export const clampStrips = (n: number) => Math.max(MIN_STRIPS, Math.min(MAX_STRIPS, n))

@@ -78,7 +78,7 @@ export function App() {
           No accounts, no tracking.
         </p>
         <p>
-          Sample voices from <a href="https://www.openslr.org/12/">LibriSpeech</a>, CC BY 4.0.
+          Sample voices from <a href="https://www.openslr.org/12/">LibriSpeech</a>, CC BY 4.0. <Link to="/how#credits">All credits</Link>
         </p>
       </footer>
     </>

@@ -2,6 +2,7 @@
 
     python3 docs/reader.py docs/example.txt example.wav
 
+The example says "Do you remember that first walk we took together in Paris?"
 The chart is 55 lines of digits, one a stitch: 0 bare, 1 to 4 the shades, 5 the melody thread.
 Needs numpy.
 """

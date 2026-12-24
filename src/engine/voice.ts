@@ -166,6 +166,9 @@ export interface EncodeDebug {
   pitch: Float64Array
 }
 
+/** Far below the faintest recording the app accepts. */
+const SILENT_DB = -50
+
 export function encodeVoice(x: Float32Array, spec: CodecSpec = SPEC, debug?: Partial<EncodeDebug>): VoiceGrid {
   const hop = Math.round((RATE * spec.columnMs) / 1000)
   const cols = Math.max(1, Math.ceil(x.length / hop))
@@ -224,7 +227,8 @@ export function encodeVoice(x: Float32Array, spec: CodecSpec = SPEC, debug?: Par
     }
   }
   const sorted = Float64Array.from(db).sort()
-  const top = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.993))]
+  // The loudest thread goes to the loudest moments, unless there is no sound at all.
+  const top = Math.max(SILENT_DB, sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.993))])
   const cells = new Uint8Array(spec.bands * cols)
   const L = spec.levels - 1
   for (let b = 0; b < spec.bands; b++) {

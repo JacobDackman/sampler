@@ -16,7 +16,7 @@ const TROUBLE: Record<GiftTrouble, [string, string]> = {
   offline: ['The gift is out of reach', 'Check your connection, then load this page again. Nothing is lost.'],
   gone: ['There is no gift here', 'The link may be cut short, or the person who sent it has taken it back.'],
   busy: ['Too much at once', 'Please try again in a little while.'],
-  'wrong-key': ['This link is missing its key', 'The part after the # is what opens the gift. Ask for the whole link again.'],
+  'wrong-key': ['This link does not open the gift', 'The part after the # is the key, and it is missing or was changed on the way. Ask for the whole link again.'],
 }
 
 export function Gift({ open }: { open: string }) {

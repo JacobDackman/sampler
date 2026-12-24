@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import format from '../../docs/FORMAT.md?raw'
 import { sample } from '../lib/samples.ts'
 import { gridOf } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { toAnchor } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 type Which = 'cloth' | 'plain' | 'voice'
@@ -14,6 +15,7 @@ export function How() {
   useTheme(s.set)
   const grid = useMemo(() => gridOf(s), [s])
   const head = useRef<HTMLDivElement>(null)
+  useEffect(toAnchor, [])
   const speaker = useSpeaker()
   const [which, setWhich] = useState<Which>('cloth')
   const say = (w: Which) => {
@@ -86,7 +88,7 @@ export function How() {
         <h2>How well it works</h2>
         <p>
           We took 213 short clips by 17 readers, none of them used to train it, played them to a speech recognizer
-          (Whisper base.en) and counted the words it got wrong. The four samples on the first page are among the clearest
+          (Whisper base.en) and counted the words it got wrong. We did use them to choose between versions. The four samples on the first page are among the clearest
           we found, so expect a little less from yours.
         </p>
         <table className="results">
@@ -147,6 +149,17 @@ export function How() {
           a moving belt. In 2009 Magdalena Kohler and Hanna Wiesener’s Trikoton knitted the frequencies of spoken messages
           into clothes. In 2026 a thesis at Drexel University played embroidered patterns as music through a webcam. We have
           not found anyone who put a spoken sentence into hand-sewable stitches and read it back from a photo.
+        </p>
+
+        <h2 id="credits">Credits</h2>
+        <p>
+          The sample voices are from <a href="https://www.openslr.org/12/">LibriSpeech</a> (CC BY 4.0), which comes from
+          LibriVox readings of public-domain books. Two of the networks are ours, trained on{' '}
+          <a href="https://www.openslr.org/141/">LibriTTS-R</a> (CC BY 4.0). The last step of the sound is{' '}
+          <a href="https://huggingface.co/BSC-LT/vocos-mel-22khz">Vocos-mel-22khz</a> by the Language Technologies Unit of
+          the Barcelona Supercomputing Center (Apache License 2.0), which we trained further.{' '}
+          <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> by Microsoft (MIT) runs them. The
+          typeface is Familjen Grotesk (SIL Open Font License). <a href="/player/README.md">More on the networks</a>
         </p>
       </div>
     </>
