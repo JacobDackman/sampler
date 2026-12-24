@@ -29,6 +29,14 @@ test('keeps the words that were just heard, however long the recording', () => {
   expect((w.from + w.strips * STRIP_SAMPLES) / RATE).toBeGreaterThanOrEqual(152)
   expect(justHeard(tone(0.2, 0.9, 10), 0.5 * RATE).from).toBeLessThanOrEqual(0.2 * RATE)
 })
+test('stops at the pause before the last sentence', () => {
+  const x = tone(1, 3, 12)
+  tone(4, 5.5, 12).forEach((v, i) => (x[i] = Math.abs(v) > 0.01 ? v : x[i]))
+  const w = justHeard(x, 5.9 * RATE)
+  expect(w.from / RATE).toBeGreaterThan(3)
+  expect(w.from / RATE).toBeLessThanOrEqual(4)
+  expect((w.from + w.strips * STRIP_SAMPLES) / RATE).toBeGreaterThanOrEqual(5.5)
+})
 test('tells words from the hiss between them', () => {
   const x = tone(2, 3, 20)
   expect(hasWords(x, { from: 2.5 * RATE, strips: 4 })).toBe(true)

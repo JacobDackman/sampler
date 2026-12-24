@@ -47,12 +47,26 @@ export function findSpeech(x: Float32Array): Window {
   return { from: Math.max(0, Math.round(a * step - Math.max(0, spare) / 2)), strips }
 }
 
-/** The words that ended at `end`, as much of them as a piece can hold. */
+/** The words that ended at `end`: back to the last pause, or as much as a piece can hold. */
 export function justHeard(x: Float32Array, end: number): Window {
-  const from = Math.max(0, Math.round(end) - MAX_STRIPS * STRIP_SAMPLES)
-  const w = findSpeech(x.subarray(from, Math.round(end)))
-  return { ...w, from: from + w.from }
+  const step = RATE / 100
+  const stop = Math.round(end)
+  const l = loudness(x).subarray(0, Math.ceil(stop / step))
+  let b = l.length
+  while (b > 0 && l[b - 1] <= FAINT) b--
+  const most = (MAX_STRIPS * STRIP_SAMPLES) / step
+  let a = b
+  let quiet = 0
+  while (a > Math.max(0, b - most) && !(quiet >= PAUSE && b - a > LEAST)) {
+    a--
+    quiet = l[a] > FAINT ? 0 : quiet + 1
+  }
+  const w = findSpeech(x.subarray(a * step, stop))
+  return { ...w, from: a * step + w.from }
 }
+/** A gap between sentences and the shortest answer worth keeping, in steps of 10 ms. */
+const PAUSE = 45
+const LEAST = 100
 
 /** False when a window holds only the hiss between words. */
 export function hasWords(x: Float32Array, w: Window): boolean {
