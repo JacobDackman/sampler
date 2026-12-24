@@ -12,7 +12,7 @@ import { Link } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 export function Home() {
-  const [id, setId] = useState('fortune')
+  const [id, setId] = useState('paris')
   const s = sample(id)
   useTheme(s.set)
   const grid = useMemo(() => gridOf(s), [s])
@@ -220,7 +220,7 @@ function Locks() {
     }
   }, [grid, s.set])
   return (
-    <div className="locks" ref={box} role="img" aria-label="A gift with five strips open and eight still locked">
+    <div className="locks" ref={box} role="img" aria-label="A gift with five strips open and five still locked">
       {Array.from({ length: grid.cols / STRIP }, (_, n) =>
         n < open ? (
           <span key={n}>

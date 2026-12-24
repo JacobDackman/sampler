@@ -39,7 +39,7 @@ export function How() {
             <Icon name={on('voice') ? 'stop' : 'play'} /> The recording they came from
           </button>
         </div>
-        <p className="lead">“{s.text}” Play all three and judge the loss for yourself.</p>
+        <p className="lead">“{s.text}.” Play all three and judge the loss for yourself.</p>
 
         <h2>What the stitches say</h2>
         <p>

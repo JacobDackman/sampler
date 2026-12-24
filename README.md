@@ -6,7 +6,7 @@ Say a few words and Sampler turns them into cross-stitch. Print the page and fra
 
 ![A stitched voice on a table](docs/images/flat.jpg)
 
-*A computer-made picture of a finished piece, used to test the photo reader. It says "Mother dear, father, do you hear me?"*
+*A computer-made picture of a finished piece, used to test the photo reader. It says "Your mother, the queen, was standing by"*
 
 ## What you can do with it
 
