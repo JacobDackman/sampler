@@ -74,8 +74,8 @@ export function Hear() {
   }, [])
   const print = () => {
     setTrouble('')
-    const s = sample('mother')
-    saveFrame('Who is this?', layPiece(gridOf(s)), s.set).catch(() =>
+    const s = sample('paris')
+    saveFrame('Do you remember?', layPiece(gridOf(s)), s.set).catch(() =>
       setTrouble('The page could not be made into a PDF. Please try again.'),
     )
   }

@@ -93,7 +93,7 @@ export function Home() {
           <img
             className="sheet"
             src="/photos/page.jpg"
-            alt="A printed page: a cross-stitched voice with the title “Who is this?”"
+            alt="A printed page: a cross-stitched voice with the title “Do you remember?”"
             loading="lazy"
             width="1320"
             height="1020"
@@ -152,11 +152,11 @@ export function Home() {
 
 /** Sew a piece with a slider and hear how far it has got. */
 function SewDemo() {
-  const s = sample('mother')
+  const s = sample('paris')
   const grid = useMemo(() => gridOf(s), [s])
   const piece = useMemo(() => layPiece(grid), [grid])
   const strips = grid.cols / STRIP
-  const [sewn, setSewn] = useState(4)
+  const [sewn, setSewn] = useState(6)
   const done = useMemo(() => {
     let d: Uint8Array = new Uint8Array(piece.threads.length)
     for (let n = 0; n < sewn; n++) d = markSpan(piece, d, stripSpan(n, strips), 1)
