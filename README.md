@@ -32,8 +32,8 @@ The app's own player starts from the same plain sound and finishes it with two s
 | Version | Words wrong | Naturalness |
 |---|---|---|
 | Original recordings | 5.6% | 4.05 |
-| Played from the chart | 10.2% | 3.57 |
-| Read from a photo, with sewing mistakes | 12.0% | 3.34 |
+| Played from the chart | 10.0% | 3.58 |
+| Read from a photo, with sewing mistakes | 11.9% | 3.34 |
 | Played from the chart plainly, without the networks | 9.9% | 1.95 |
 | Played from the chart by `docs/reader.py` | 11.6% | |
 
