@@ -74,6 +74,15 @@ export function How() {
           plays the same stitches without the guess.
         </p>
 
+        <h2>If the voice came through a phone</h2>
+        <p>
+          A phone line carries sound up to about 3,400 hertz, and an “s” lives above that. A voicemail turned straight into
+          stitches would have nine empty rows at the top and lose one word in five. So before drawing the chart, the app
+          looks at the rows that survived and works out what the others most likely held, using a third small network
+          trained on readers heard with and without a phone line. Those rows are a guess too. They are stitched like the
+          rest, so the cloth still holds everything you hear.
+        </p>
+
         <h2>How well it works</h2>
         <p>
           We took 213 short clips by 17 readers, none of them used to train it, played them to a speech recognizer
@@ -94,10 +103,19 @@ export function How() {
               <th scope="row">From a photo, with one square in fifty sewn wrong</th>
               <td>12% wrong</td>
             </tr>
+            <tr>
+              <th scope="row">From the chart, after an ordinary phone line</th>
+              <td>14% wrong</td>
+            </tr>
+            <tr>
+              <th scope="row">From the chart, after a mobile phone line</th>
+              <td>19% wrong</td>
+            </tr>
           </tbody>
         </table>
         <p>
-          The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. Real cloth will bring
+          The two phone lines were made in software, with 161 of the clips. A chart from a voicemail loses more words than one
+          from a fresh recording, so listen before you print. The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. Real cloth will bring
           surprises they did not.
         </p>
 

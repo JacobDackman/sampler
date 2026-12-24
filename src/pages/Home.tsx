@@ -58,12 +58,13 @@ export function Home() {
         <h1>Stitch a voice. Then hear it again.</h1>
         <div>
           <p className="lead">
-            Say a few words and they turn into cross-stitch. Print them to frame tonight, or sew them by hand. Point a
-            phone at either and it speaks. No recording is kept anywhere. The voice comes out of the stitches.
+            Open the voicemail you can’t delete, or say something new, and it turns into cross-stitch. Print it to frame
+            tonight, or sew it by hand. Point a phone at either and it speaks. No recording is kept anywhere. The voice
+            comes out of the stitches.
           </p>
           <div className="row">
             <Link to="/make" className="big">
-              <Icon name="mic" /> Record a few words
+              <Icon name="mic" /> Start with a voice
             </Link>
             <Link to="/hear" className="big ghost">
               <Icon name="photo" /> Hear a finished piece

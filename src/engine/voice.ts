@@ -161,6 +161,8 @@ export function trackPitch(x: Float32Array, spec: CodecSpec): Float64Array {
 
 export interface EncodeDebug {
   topDb: number
+  /** Loudness of every band at every moment, lowest band first, before rounding to threads. */
+  db: Float64Array
   pitch: Float64Array
 }
 
@@ -233,6 +235,7 @@ export function encodeVoice(x: Float32Array, spec: CodecSpec = SPEC, debug?: Par
   }
   if (debug) {
     debug.topDb = top
+    debug.db = db
     debug.pitch = pitch
   }
   return { cols, cells, melody }

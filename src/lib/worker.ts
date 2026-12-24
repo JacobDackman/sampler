@@ -4,7 +4,7 @@ import type { Piece } from '../engine/layout.ts'
 import type { Share } from './engine.ts'
 import { PhotoError, readPhoto, type Quad } from '../engine/photo.ts'
 import { threadSet } from '../engine/threads.ts'
-import { encodeVoice, type VoiceGrid } from '../engine/voice.ts'
+import type { VoiceGrid } from '../engine/voice.ts'
 import { ready, speak, speakPlain } from './natural.ts'
 
 export interface ClothJob {
@@ -19,7 +19,6 @@ export interface ClothJob {
 const onShare = (share: Share) => postMessage({ share })
 
 const jobs = {
-  encode: (x: Float32Array) => encodeVoice(x),
   warm: (_: null) => ready(onShare).then(
     () => true,
     () => false,

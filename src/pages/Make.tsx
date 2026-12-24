@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Press } from 'react'
 import { layPiece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
-import { RATE, bandEdges, encodeVoice, SPEC } from '../engine/voice.ts'
+import { chartOf } from '../engine/mend.ts'
+import { RATE, SPEC, bandEdges } from '../engine/voice.ts'
 import { record, toSamples, type Recording } from '../lib/audio.ts'
 import { token } from '../lib/bytes.ts'
+import { mendWeights } from '../lib/mend.ts'
 import { hoursFor, sizeOn, threadCounts } from '../lib/progress.ts'
 import { sample } from '../lib/samples.ts'
 import { gridOf, packGrid, putPiece } from '../lib/store.ts'
@@ -15,32 +17,46 @@ import { SetPicker } from '../ui/Threads.tsx'
 import { go } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
+interface Taken {
+  take: Float32Array
+  /** It came from a file, so it may be anybody's voice. */
+  found: boolean
+  weights: ArrayBuffer | null
+}
+
 /** Longest take. The piece itself holds four seconds of it. */
 const TAKE = 8
 
 export function Make() {
   const [set, setSet] = useState('harbour')
   useTheme(set)
-  const [take, setTake] = useState<Float32Array | null>(null)
+  const [take, setTake] = useState<Taken | null>(null)
   return take ? (
-    <Cut take={take} set={set} onSet={setSet} onAgain={() => setTake(null)} />
+    <Cut {...take} set={set} onSet={setSet} onAgain={() => setTake(null)} />
   ) : (
     <Take set={set} onTake={setTake} />
   )
 }
 
-function Take({ set, onTake }: { set: string; onTake: (x: Float32Array) => void }) {
+function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
   const [live, setLive] = useState<Recording | null>(null)
   const [trouble, setTrouble] = useState('')
   const canvas = useRef<HTMLCanvasElement>(null)
   const recording = useRef<Recording | null>(null)
-  useEffect(() => () => recording.current?.cancel(), [])
+  useEffect(() => {
+    void mendWeights()
+    return () => recording.current?.cancel()
+  }, [])
 
-  const accept = (x: Float32Array) => {
+  const accept = async (x: Float32Array, found: boolean) => {
     let top = 0
     for (const v of x) top = Math.max(top, Math.abs(v))
-    if (top < 0.004) return setTrouble('That came out silent. Check that the right microphone is on, then try again.')
-    onTake(x)
+    if (top < 0.004) {
+      return setTrouble(
+        found ? 'There is no sound in that file.' : 'That came out silent. Check that the right microphone is on, then try again.',
+      )
+    }
+    onTake({ take: x, found, weights: await mendWeights() })
   }
   const begin = async () => {
     setTrouble('')
@@ -62,7 +78,7 @@ function Take({ set, onTake }: { set: string; onTake: (x: Float32Array) => void 
     recording.current = null
     setLive(null)
     try {
-      accept(await r.finish())
+      await accept(await r.finish(), false)
     } catch {
       setTrouble('That recording could not be read. Please try again.')
     }
@@ -71,7 +87,7 @@ function Take({ set, onTake }: { set: string; onTake: (x: Float32Array) => void 
     if (!f) return
     setTrouble('')
     try {
-      accept((await toSamples(f)).slice(0, RATE * 60))
+      await accept((await toSamples(f)).slice(0, RATE * 60), true)
     } catch {
       setTrouble(`${f.name} is not a sound this browser can open. MP3, M4A and WAV usually work.`)
     }
@@ -80,29 +96,31 @@ function Take({ set, onTake }: { set: string; onTake: (x: Float32Array) => void 
 
   return (
     <div className="page take">
-      <h1>{live ? 'Go on, say it' : 'Say something short'}</h1>
+      <h1>{live ? 'Go on, say it' : 'Start with a voice'}</h1>
       <p className="lead">
-        A piece holds up to four seconds, about ten words. Speak close to the microphone in a quiet room, a little slower
-        than usual.
+        Open a voicemail you have kept, or say something new. A piece holds up to four seconds, about ten words, and you
+        choose which four.
       </p>
       <canvas ref={canvas} className="live" aria-hidden="true" />
       <div className="row">
-        <button type="button" className="big" onClick={live ? finish : begin}>
-          <Icon name={live ? 'stop' : 'mic'} /> {live ? 'Done' : 'Record'}
-        </button>
         {!live && (
-          <label className="big ghost file">
-            Open a sound file
+          <label className="big file">
+            Open a voicemail
             <input type="file" accept="audio/*" onChange={(e) => pick(e.target.files?.[0])} />
           </label>
         )}
+        <button type="button" className={live ? 'big' : 'big ghost'} onClick={live ? finish : begin}>
+          <Icon name={live ? 'stop' : 'mic'} /> {live ? 'Done' : 'Record'}
+        </button>
       </div>
       <p role="alert" className="trouble">
         {trouble}
       </p>
       {!live && (
         <p className="small">
-          The sound never leaves this device. It is turned into stitches here, and then forgotten.
+          MP3, M4A and WAV files work. On an iPhone, open the voicemail, tap Share and save it to Files. Most Android voicemail
+          apps have Save or Send to. If you record, sit close to the microphone in a quiet room. The sound never leaves
+          this device. It is turned into stitches here, and then forgotten.
         </p>
       )}
     </div>
@@ -175,8 +193,7 @@ function useLive(
   }, [ref, live, set])
 }
 
-interface CutProps {
-  take: Float32Array
+interface CutProps extends Taken {
   set: string
   onSet: (id: string) => void
   onAgain: () => void
@@ -184,14 +201,14 @@ interface CutProps {
 
 type Which = 'stitches' | 'voice'
 
-function Cut({ take, set, onSet, onAgain }: CutProps) {
+function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
   const [win, setWin] = useState<Window>(() => findSpeech(take))
   const [title, setTitle] = useState('')
   const [full, setFull] = useState(false)
   const speaker = useSpeaker()
   const head = useRef<HTMLDivElement>(null)
   const voice = useMemo(() => cut(take, win), [take, win])
-  const grid = useMemo(() => encodeVoice(voice), [voice])
+  const { grid, mended } = useMemo(() => chartOf(voice, weights), [voice, weights])
   const piece = useMemo(() => layPiece(grid), [grid])
   const total = useMemo(() => threadCounts(piece).reduce((a, b) => a + b), [piece])
   const size = sizeOn(piece, 14)
@@ -222,22 +239,29 @@ function Cut({ take, set, onSet, onAgain }: CutProps) {
       <Cloth grid={grid} set={set} headRef={head} maxHeight="min(46vh, 26rem)" label="Your voice as cross-stitch" />
       <div className="page cut">
         <div className="cut-main">
-          <h1>Here you are in thread</h1>
+          <h1>{found ? 'Here they are in thread' : 'Here you are in thread'}</h1>
           <Trim take={take} win={win} onWin={setWin} />
           <div className="row">
             <button type="button" className="big" aria-pressed={on('stitches')} onClick={() => say('stitches')}>
               <Icon name={on('stitches') ? 'stop' : 'play'} /> Hear the stitches
             </button>
             <button type="button" className="big ghost" aria-pressed={on('voice')} onClick={() => say('voice')}>
-              <Icon name={on('voice') ? 'stop' : 'play'} /> Hear yourself
+              <Icon name={on('voice') ? 'stop' : 'play'} /> {found ? 'Hear the original' : 'Hear yourself'}
             </button>
             <button type="button" className="big ghost" onClick={onAgain}>
-              Say it again
+              {found ? 'Open another' : 'Say it again'}
             </button>
           </div>
+          {mended && (
+            <p className="small">
+              This voice came through a phone, which cuts off its top. The app worked out what is missing and stitched that
+              too.
+            </p>
+          )}
           <p className="small">
-            Stitches sound grainier than you do. If a word is lost, try again slower and closer, with less noise around
-            you.
+            {found
+              ? 'Slide the window to the words you want. Stitches sound grainier than the original, and a noisy call can lose a word.'
+              : 'Stitches sound grainier than you do. If a word is lost, try again slower and closer, with less noise around you.'}
           </p>
         </div>
         <div className="cut-side">

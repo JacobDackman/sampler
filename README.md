@@ -2,7 +2,7 @@
 
 Stitch a voice, then hear it again.
 
-Say a few words and Sampler turns them into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph either one and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
+Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph either one and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
 ![A stitched voice on a table](docs/images/flat.jpg)
 
@@ -10,7 +10,7 @@ Say a few words and Sampler turns them into cross-stitch. Print the page and fra
 
 ## What you can do with it
 
-- **Make a piece.** Record up to four seconds, or open a sound file. Trim it and choose threads.
+- **Make a piece.** Open a saved voicemail or any sound file, or record something new. Choose up to four seconds of it, and the threads.
 - **Print it to frame.** One page with the picture and a title. The words stay a secret until someone photographs it.
 - **Sew it.** A PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
 - **Hear it grow.** Tick stitches off as you sew and play the piece at any point. It says only what is stitched.
@@ -38,6 +38,17 @@ The app's own player starts from the same plain sound and finishes it with two s
 | Played from the chart by `docs/reader.py` | 11.6% | |
 
 So the words come from the stitches, and the networks make them sound like a person.
+
+**Voicemails.** A phone line cuts off everything above about 3,400 Hz, so a voicemail's chart would have its top rows bare. [`src/engine/mend.ts`](src/engine/mend.ts) notices that and works out the missing rows before the chart is drawn, with a network of 744,000 weights trained on LibriTTS-R readers heard with and without a phone line. The rows the phone did carry stay as they were heard. We sent 161 of the clips above, by 16 readers it never heard, through two kinds of phone line in software:
+
+| Words wrong | Ordinary line (G.711) | Mobile line (GSM) |
+|---|---|---|
+| The phone recordings themselves | 7.5% | 7.4% |
+| Played from the chart, missing rows left bare | 18.3% | 23.7% |
+| Played from the chart, missing rows worked out | **13.7%** | **19.3%** |
+| For comparison: the chart of the clean recordings | 9.8% | 9.8% |
+
+So it wins back about half of what an ordinary line costs and a third of what a mobile line costs. The rest is the codec: a mobile line also roughs up the rows it carries. A smaller first network scored 16.4% and 21.7% on the same clips, so we trained a bigger one. These are phone lines in software; real voicemails may do better or worse.
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 
