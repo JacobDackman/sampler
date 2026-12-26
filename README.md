@@ -4,7 +4,7 @@ Stitch a voice, then hear it again.
 
 **Try it: [sampler.amplify.app](https://sampler.amplify.app).** Press *Hear these stitches*, or open *Hear* and try a test photo.
 
-Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph either one and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
+Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph it and it speaks, from the stitches alone. (Tested on computer-made photos and one phone photo of a screen so far; see [How well it works](#how-well-it-works).) There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
 ![A stitched voice on a table](docs/images/flat.jpg)
 
@@ -17,7 +17,7 @@ Open a voicemail you can't delete, or say something new, and Sampler turns it in
 - **Sew it.** A PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
 - **Hear it grow.** Tick stitches off as you sew and play the piece at any point. It says only what is stitched.
 - **Hear it from a photo.** The reader finds the border, counts its teeth, follows bent cloth or paper, divides out the light and names every stitch.
-- **Send it sealed.** The chart opens one strip at a time, each after the last is sewn. The person sewing finds out what you said by making it.
+- **Send it sealed.** The chart opens one strip at a time, each after they mark the last one sewn. The person sewing finds out what you said by making it.
 
 ## How a voice fits in cloth
 

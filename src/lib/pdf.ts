@@ -81,7 +81,7 @@ async function clothJpg(piece: Piece, set: string, ratio: number, taller = false
 /** One page to put on a wall or in the post. It speaks as printed, and the caption does not give the words away. */
 export async function framePdf(title: string, piece: Piece, set: string, site: string): Promise<Uint8Array<ArrayBuffer>> {
   const doc = await PDFDocument.create()
-  doc.setTitle(title)
+  doc.setTitle(title || 'A voice')
   doc.setCreator('Sampler')
   const font = await doc.embedFont(StandardFonts.Helvetica)
   const p = doc.addPage([W, H])
@@ -89,7 +89,7 @@ export async function framePdf(title: string, piece: Piece, set: string, site: s
   const pic = await doc.embedJpg(await clothJpg(piece, set, (W - 2 * M) / tall, true))
   p.drawImage(pic, { x: M, y: H - M - tall, width: W - 2 * M, height: tall })
   const y = M + 14
-  await drawnText(doc, p, title, y, 26, 400)
+  if (title) await drawnText(doc, p, title, y, 26, 400)
   const lines = ['This is a voice. To hear it, photograph', `the whole picture at ${site}/hear`]
   lines.forEach((l, i) =>
     p.drawText(l, { x: W - M - font.widthOfTextAtSize(l, 10.5), y: y + 13 - i * 15, size: 10.5, font, color: INK }),

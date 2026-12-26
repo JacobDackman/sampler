@@ -94,7 +94,7 @@ export function Home() {
           <img
             className="sheet"
             src="/photos/page.jpg"
-            alt="A printed page: a cross-stitched voice with the title “Do you remember?”"
+            alt="A printed page: a cross-stitched voice with the title “For Anna”"
             loading="lazy"
             width="1320"
             height="1020"
@@ -125,8 +125,8 @@ export function Home() {
           <div>
             <h2>Send words nobody has heard</h2>
             <p>
-              Seal a piece as a gift and the chart opens one strip at a time, each after the last is sewn. The person sewing
-              finds out what you said by making it.
+              Seal a piece as a gift and the chart opens one strip at a time, each after they mark the last one sewn. The
+              person sewing finds out what you said by making it.
             </p>
           </div>
         </section>

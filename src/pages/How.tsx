@@ -117,8 +117,9 @@ export function How() {
         </table>
         <p>
           The two phone lines were made in software, with 161 of the clips. A chart from a voicemail loses more words than one
-          from a fresh recording, so listen before you print. The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. Real cloth will bring
-          surprises they did not.
+          from a fresh recording, so listen before you print. The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. The one real photo
+          so far was of a page on a computer screen, and every word came back. Nobody has photographed a printed page or a
+          sewn piece yet, and real cloth will bring surprises.
         </p>
 
         <h2>Sealed gifts</h2>

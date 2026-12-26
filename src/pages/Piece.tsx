@@ -3,7 +3,7 @@ import { STRIP, layPiece } from '../engine/layout.ts'
 import { GiftError, leaveGift, linkOf, watchGift, withdrawGift, type GiftKeys, type Progress } from '../lib/gifts.ts'
 import { threadCounts } from '../lib/progress.ts'
 import { saveFrame, savePdf } from '../lib/save.ts'
-import { doneOf, dropPiece, editPiece, gridOf, packDone, useShelf, type SavedPiece } from '../lib/store.ts'
+import { UNTITLED, doneOf, dropPiece, editPiece, gridOf, packDone, useShelf, type SavedPiece } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Desk } from '../ui/Desk.tsx'
@@ -41,7 +41,7 @@ function Kept({ p }: { p: SavedPiece }) {
 
   const print = (what: typeof saveFrame) => () => {
     setTrouble('')
-    what(p.title, piece, p.set).catch(() => setTrouble('The chart could not be made into a PDF. Please try again.'))
+    what(what === saveFrame && p.title === UNTITLED ? '' : p.title, piece, p.set).catch(() => setTrouble('The chart could not be made into a PDF. Please try again.'))
   }
   return (
     <>
@@ -55,7 +55,7 @@ function Kept({ p }: { p: SavedPiece }) {
       />
       <div className="page kept">
         <div className="kept-head">
-          <h1>{p.title}</h1>
+          <Title p={p} />
           <div className="switch" role="group" aria-label="Show the cloth">
             {(['finished', 'so far'] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
@@ -82,6 +82,9 @@ function Kept({ p }: { p: SavedPiece }) {
           <Link to="/hear" className="big ghost">
             <Icon name="photo" /> Hear it from a photo
           </Link>
+          <button type="button" className="big ghost" onClick={() => document.getElementById('send')?.scrollIntoView()}>
+            <Icon name="gift" /> {p.gift ? 'See the gift' : 'Send it as a gift'}
+          </button>
         </div>
         <p role="alert" className="trouble">
           {trouble}
@@ -131,6 +134,38 @@ function Kept({ p }: { p: SavedPiece }) {
   )
 }
 
+/** The name, which goes on the page to frame. It can be changed at any time. */
+function Title({ p }: { p: SavedPiece }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  if (draft === null)
+    return (
+      <div className="title">
+        <h1>{p.title}</h1>
+        <button type="button" className="quiet" onClick={() => setDraft(p.title === UNTITLED ? '' : p.title)}>
+          {p.title === UNTITLED ? 'Name it' : 'Rename'}
+        </button>
+      </div>
+    )
+  return (
+    <form
+      className="title"
+      onSubmit={(e) => {
+        e.preventDefault()
+        editPiece(p.id, { title: draft.trim() || UNTITLED })
+        setDraft(null)
+      }}
+    >
+      <label className="text">
+        Name
+        <input value={draft} maxLength={60} autoFocus onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setDraft(null)} />
+      </label>
+      <button type="submit" className="big">
+        Save
+      </button>
+    </form>
+  )
+}
+
 function Send({ p, counts }: { p: SavedPiece; counts: number[] }) {
   const [to, setTo] = useState('')
   const [from, setFrom] = useState('')
@@ -153,7 +188,7 @@ function Send({ p, counts }: { p: SavedPiece; counts: number[] }) {
     setBusy(false)
   }
   return (
-    <section className="send">
+    <section className="send" id="send">
       <h2>Send it sealed</h2>
       {p.gift ? (
         <Sent p={p} gift={p.gift} />
@@ -165,8 +200,8 @@ function Send({ p, counts }: { p: SavedPiece; counts: number[] }) {
           }}
         >
           <p>
-            They get a link with a locked chart. Each strip opens when the one before it is sewn, so they find out what
-            you said by making it.
+            They get a link with a locked chart. Each strip opens when they mark the one before it sewn, so they find
+            out what you said by making it.
           </p>
           <div className="two">
             <label className="text">

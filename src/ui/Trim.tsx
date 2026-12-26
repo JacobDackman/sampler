@@ -1,5 +1,6 @@
 /** Choosing which seconds of a recording become the piece. */
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as Press } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as Press, type RefObject } from 'react'
+import { MAX_STRIPS } from '../engine/layout.ts'
 import { SPEC, RATE } from '../engine/voice.ts'
 import { STRIP_SAMPLES, STRIP_SECONDS, clampStrips, justHeard, loudness, type Window } from '../lib/trim.ts'
 import { useSpeaker } from '../lib/voice.ts'
@@ -39,6 +40,7 @@ export function Trim({ take, win, onWin }: TrimProps) {
   const last = Math.max(0, take.length - STRIP_SAMPLES)
   const slide = (from: number) => onWin({ ...win, from: Math.round(between(0, from, last)) })
   const box = useRef<HTMLDivElement>(null)
+  const head = useRef<HTMLElement>(null)
   const grip = useRef<{ x: number; from: number } | null>(null)
   const down = (e: Press<HTMLDivElement>) => {
     grip.current = { x: e.clientX, from: win.from }
@@ -51,9 +53,10 @@ export function Trim({ take, win, onWin }: TrimProps) {
   }
   return (
     <div className="trim">
-      {long && <Whole take={take} win={win} onWin={onWin} />}
+      {long && <Whole take={take} win={win} onWin={onWin} head={head} />}
       <div className="trim-bars" ref={box}>
         <Bars of={bars} />
+        {!long && <em ref={head} hidden />}
         <div
           className="trim-window"
           role="slider"
@@ -70,6 +73,7 @@ export function Trim({ take, win, onWin }: TrimProps) {
           onKeyDown={(e) => arrows(e, 0.05 * RATE, (by) => slide(win.from + by))}
         />
       </div>
+      {!long && take.length > MAX_STRIPS * STRIP_SAMPLES && <Listen take={take} win={win} onWin={onWin} head={head} span={span} />}
       <div className="trim-size">
         <button type="button" aria-label="A quarter second shorter" onClick={() => onWin({ ...win, strips: clampStrips(win.strips - 1) })}>
           −
@@ -85,27 +89,10 @@ export function Trim({ take, win, onWin }: TrimProps) {
 }
 
 /** All of a long recording: tap to look somewhere, or listen through and keep the words as they go by. */
-function Whole({ take, win, onWin }: TrimProps) {
-  const speaker = useSpeaker()
+function Whole({ take, win, onWin, head }: TrimProps & { head: RefObject<HTMLElement | null> }) {
   const bars = useMemo(() => [...loudness(take, Math.ceil(take.length / BARS))], [take])
-  const head = useRef<HTMLElement>(null)
-  const heard = useRef(0)
   const width = win.strips * STRIP_SAMPLES
   const slide = (from: number) => onWin({ ...win, from: Math.round(between(0, from, take.length - width)) })
-  const listen = () => {
-    if (speaker.playing) return speaker.hush()
-    const from = win.from
-    void speaker.say(take.subarray(from), (col) => {
-      if (col >= 0) heard.current = Math.min(take.length, from + (col * SPEC.columnMs * RATE) / 1000)
-      if (!head.current) return
-      head.current.style.left = `${(100 * heard.current) / take.length}%`
-      head.current.hidden = col < 0
-    })
-  }
-  const keep = () => {
-    onWin(justHeard(take, heard.current))
-    speaker.hush()
-  }
   const look = (e: Press<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     slide(((e.clientX - r.left) / r.width) * take.length - width / 2)
@@ -136,16 +123,45 @@ function Whole({ take, win, onWin }: TrimProps) {
         <b style={{ left: `${(100 * win.from) / take.length}%`, width: `${(100 * width) / take.length}%` }} />
         <em ref={head} hidden />
       </div>
-      <div className="row">
-        <button type="button" className="big ghost" onClick={listen}>
-          <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : `Listen from ${clock(win.from)}`}
+      <Listen take={take} win={win} onWin={onWin} head={head} span={take.length} />
+    </div>
+  )
+}
+
+interface ListenProps extends TrimProps {
+  /** The line that moves along the bars, and how many samples those bars show. */
+  head: RefObject<HTMLElement | null>
+  span: number
+}
+
+/** Play on from the window, and move it to the words that have just gone by. */
+function Listen({ take, win, onWin, head, span }: ListenProps) {
+  const speaker = useSpeaker()
+  const heard = useRef(0)
+  const listen = () => {
+    if (speaker.playing) return speaker.hush()
+    const from = win.from
+    void speaker.say(take.subarray(from), (col) => {
+      if (col >= 0) heard.current = Math.min(take.length, from + (col * SPEC.columnMs * RATE) / 1000)
+      if (!head.current) return
+      head.current.style.left = `${(100 * heard.current) / span}%`
+      head.current.hidden = col < 0
+    })
+  }
+  const keep = () => {
+    onWin(justHeard(take, heard.current))
+    speaker.hush()
+  }
+  return (
+    <div className="row">
+      <button type="button" className="big ghost" onClick={listen}>
+        <Icon name={speaker.playing ? 'stop' : 'play'} /> {speaker.playing ? 'Stop' : `Listen from ${clock(win.from)}`}
+      </button>
+      {speaker.playing && (
+        <button type="button" className="big" onClick={keep}>
+          Keep what I just heard
         </button>
-        {speaker.playing && (
-          <button type="button" className="big" onClick={keep}>
-            Keep what I just heard
-          </button>
-        )}
-      </div>
+      )}
     </div>
   )
 }

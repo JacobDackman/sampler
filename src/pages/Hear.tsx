@@ -75,7 +75,7 @@ export function Hear() {
   const print = () => {
     setTrouble('')
     const s = sample('paris')
-    saveFrame('Do you remember?', layPiece(gridOf(s)), s.set).catch(() =>
+    saveFrame('For Anna', layPiece(gridOf(s)), s.set).catch(() =>
       setTrouble('The page could not be made into a PDF. Please try again.'),
     )
   }
@@ -119,7 +119,8 @@ export function Hear() {
       </ul>
       <p className="small">
         These three are computer-made pictures of cloth, bent, shaded and blurred to test the reader. No sound is attached
-        to them.
+        to them. The only real photo we have tried so far was of a page on a computer screen. Paper and thread are still
+        to come, so if yours will not read, try another light.
       </p>
     </div>
   )
@@ -129,7 +130,7 @@ const LOST: Record<string, string> = {
   'no-border': 'No stitched border could be found in this picture.',
   'no-teeth': 'There is a shape here, but the little teeth along its border could not be counted.',
   'cut-off': 'At least one side of the border is missing or covered.',
-  unclear: 'There is a border here, but most of the stitches inside do not match its color key.',
+  unclear: 'There is a border here, but most of the stitches inside do not match its color key. If the page or cloth shines, tilt it away from the light.',
   broken: 'Something went wrong while reading this picture.',
 }
 

@@ -8,7 +8,7 @@ import { token } from '../lib/bytes.ts'
 import { mendWeights } from '../lib/mend.ts'
 import { hoursFor, sizeOn, threadCounts } from '../lib/progress.ts'
 import { sample } from '../lib/samples.ts'
-import { gridOf, packGrid, putPiece } from '../lib/store.ts'
+import { UNTITLED, gridOf, packGrid, putPiece } from '../lib/store.ts'
 import { cut, findSpeech, hasWords, type Window } from '../lib/trim.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
@@ -237,7 +237,7 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
     const id = token().slice(0, 10).replace(/[-_]/g, 'x')
     const ok = putPiece({
       id,
-      title: title.trim() || 'Untitled voice',
+      title: title.trim() || UNTITLED,
       set,
       ...packGrid(grid),
       done: '',
@@ -274,7 +274,7 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
           {words && mended && (
             <p className="small">
               This voice came through a phone, which cuts off its top. The app worked out what is missing and stitched that
-              too.
+              too. If a word sounds wrong, move the box a little and listen again.
             </p>
           )}
           <p className="small">

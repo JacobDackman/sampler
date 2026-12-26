@@ -33,6 +33,8 @@ interface Shelf {
 }
 
 const KEY = 'sampler'
+/** Shown for a piece nobody named, and left off the page to frame. */
+export const UNTITLED = 'Untitled voice'
 let shelf: Shelf | null = null
 const watchers = new Set<() => void>()
 

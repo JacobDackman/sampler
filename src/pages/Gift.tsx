@@ -13,7 +13,7 @@ import { Link } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 const TROUBLE: Record<GiftTrouble, [string, string]> = {
-  offline: ['The gift is out of reach', 'Check your connection, then load this page again. Nothing is lost.'],
+  offline: ['The gift is out of reach', 'Either your connection or our gift store is down. Try again in a little while. Nothing is lost.'],
   gone: ['There is no gift here', 'The link may be cut short, or the person who sent it has taken it back.'],
   busy: ['Too much at once', 'Please try again in a little while.'],
   'wrong-key': ['This link does not open the gift', 'The part after the # is the key, and it is missing or was changed on the way. Ask for the whole link again.'],
@@ -109,7 +109,7 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
     } catch (e) {
       const w = e instanceof GiftError ? e.why : 'offline'
       if (w === 'gone') onWhy(w)
-      else setStuck(w === 'offline' ? 'The gift could not be reached. Check your connection and try again.' : TROUBLE[w][1])
+      else setStuck(w === 'offline' ? 'The gift could not be reached. Check your connection, or try again in a little while.' : TROUBLE[w][1])
     }
     setBusy(false)
   }
@@ -140,8 +140,8 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
         {opened === 0 ? (
           <>
             <p className="lead">
-              {label.from} said something and sealed it in this chart. It opens one strip at a time. Sew a strip, open the
-              next, and listen as the words arrive.
+              {label.from} said something and sealed it in this chart. It opens one strip at a time. Sew a strip, mark it
+              sewn, open the next, and listen as the words arrive.
             </p>
             <div className="row">{openButton}</div>
             <p role="alert" className="trouble">
