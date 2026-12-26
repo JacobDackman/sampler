@@ -2,6 +2,8 @@
 
 Stitch a voice, then hear it again.
 
+**Try it: [sampler.amplify.app](https://sampler.amplify.app).** Press *Hear these stitches*, or open *Hear* and try a test photo.
+
 Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph either one and it speaks, from the stitches alone. There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
 ![A stitched voice on a table](docs/images/flat.jpg)
@@ -54,7 +56,7 @@ The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a sh
 
 Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player and with the recognizer’s second tries turned off, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
 
-The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
+The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a page printed on paper, or on a piece sewn by hand.** The one real photo so far was of a page on a screen.
 
 ## What came before
 
@@ -110,3 +112,5 @@ aws amplifygen3 deploy -e preview
 ## Credits
 
 Sample voices: [LibriSpeech](https://www.openslr.org/12/) (Panayotov, Chen, Povey, Khudanpur), CC BY 4.0, from LibriVox readings of public-domain books. Typeface: Familjen Grotesk, OFL. Thread numbers refer to DMC stranded cotton; this project is not connected with DMC. Code: [MIT](LICENSE).
+
+The app was made with Claude Code for the AWS "Amplify Your Ideas" competition, December 2026.

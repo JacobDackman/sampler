@@ -17,4 +17,4 @@ They run in the browser. Nothing is sent anywhere.
 One more network works before the chart is drawn, not while it is played: `src/engine/mend.bin` (744 KB) fills the rows a
 phone line cuts off a voicemail. Ours, MIT licence, trained on the same LibriTTS-R clips sent through simulated phone lines.
 
-Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+The Apache License 2.0 is in [LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt).
