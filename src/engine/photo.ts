@@ -1097,7 +1097,8 @@ export function readPhoto(photo: Picture, corners?: Quad): Reading {
     }
     if (here.length && (!ways.length || Math.max(...here.map((f) => f.score)) > Math.max(...ways.map((f) => f.score))))
       ways = here
-    if (ways.some((f) => f.score > 0.8)) break
+    // A border found with one corner in the wrong place still scores 0.8. The real one scores near 1.1.
+    if (ways.some((f) => f.score > 1)) break
   }
   const top = Math.max(0, ...ways.map((f) => f.score))
   if (top < 0.4)

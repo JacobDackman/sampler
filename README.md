@@ -67,6 +67,8 @@ So it wins back about half of what an ordinary line costs and a third of what a 
 
 The sewing mistakes: one square in 50 of the voice panel is wrong (a stitch a shade off or missing, or a stray one on bare cloth), and one melody stitch in 50 is moved a row or missing. The four samples in the app are among the clearest we found, so expect other voices to do a little worse.
 
+A clean picture of a page, such as a screenshot, should be the easy case, and it wasn't: the reader refused 7 of 144 (two pages, 24 sizes, three qualities). It had settled for a border with one corner in the wrong place. Now it reads all 144, with 0.3% of the squares wrong on average and 4.8% at worst.
+
 Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player and with the recognizer’s second tries turned off, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
 
 The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a page printed on paper, or on a piece sewn by hand.** The one real photo so far was of a page on a screen.

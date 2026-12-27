@@ -59,8 +59,8 @@ export function Home() {
         <div>
           <p className="lead">
             Open the voicemail you can’t delete, or say something new, and it turns into cross-stitch. Print it to frame
-            tonight, or sew it by hand. Point a phone at either and it speaks. No recording is kept anywhere. The voice
-            comes out of the stitches.
+            tonight, or sew it by hand. Photograph the page and it speaks. No recording is kept anywhere. The voice comes
+            out of the stitches.
           </p>
           <div className="row">
             <Link to="/make" className="big">

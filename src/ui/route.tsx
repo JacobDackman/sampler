@@ -4,7 +4,15 @@ const watchers = new Set<() => void>()
 const tell = () => {
   for (const w of watchers) w()
 }
-if (typeof window !== 'undefined') window.addEventListener('popstate', tell)
+let back = false
+if (typeof window !== 'undefined')
+  window.addEventListener('popstate', () => {
+    back = true
+    tell()
+  })
+
+/** Whether this page was reached with the browser's Back or Forward button. */
+export const cameBack = () => back
 
 export const usePath = () =>
   useSyncExternalStore(
@@ -19,6 +27,7 @@ export const usePath = () =>
 export const toAnchor = () => document.getElementById(location.hash.slice(1))?.scrollIntoView()
 
 export function go(to: string) {
+  back = false
   history.pushState(null, '', to)
   tell()
   scrollTo(0, 0)

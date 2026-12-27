@@ -15,7 +15,7 @@ import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { SetPicker } from '../ui/Threads.tsx'
 import { Trim } from '../ui/Trim.tsx'
-import { go } from '../ui/route.tsx'
+import { cameBack, go } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 interface Taken {
@@ -30,12 +30,23 @@ const TAKE = 8
 /** Samples in the shortest take worth a piece. */
 const SHORTEST = RATE / 4
 
+/** The last recording and how it was cut, so that the Back button returns to it. Gone when the tab closes. */
+let last: { take: Taken; set: string; win: Window; title: string } | null = null
+
 export function Make() {
-  const [set, setSet] = useState('harbour')
+  const [was] = useState(() => (cameBack() ? last : null))
+  const [set, setSet] = useState(was?.set ?? 'harbour')
   useTheme(set)
-  const [take, setTake] = useState<Taken | null>(null)
+  const [take, setTake] = useState<Taken | null>(was?.take ?? null)
   return take ? (
-    <Cut {...take} set={set} onSet={setSet} onAgain={() => setTake(null)} />
+    <Cut
+      {...take}
+      set={set}
+      was={take === was?.take ? was : null}
+      onSet={setSet}
+      onAgain={() => setTake(null)}
+      onLeave={(win, title) => (last = { take, set, win, title })}
+    />
   ) : (
     <Take set={set} onTake={setTake} />
   )
@@ -124,7 +135,7 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
         <p className="small">
           MP3, M4A and WAV files work. On an iPhone, open the voicemail, tap Share and save it to Files. Most Android voicemail
           apps have Save or Send to. If you record, sit close to the microphone in a quiet room. The sound never leaves
-          this device. It is turned into stitches here, and then forgotten.
+          this device. It is turned into stitches here, and never saved.
         </p>
       )}
     </div>
@@ -201,13 +212,16 @@ interface CutProps extends Taken {
   set: string
   onSet: (id: string) => void
   onAgain: () => void
+  /** How it was cut last time, when the Back button led here. */
+  was: { win: Window; title: string } | null
+  onLeave: (win: Window, title: string) => void
 }
 
 type Which = 'stitches' | 'voice'
 
-function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
-  const [win, setWin] = useState<Window>(() => findSpeech(take))
-  const [title, setTitle] = useState('')
+function Cut({ take, found, weights, set, onSet, onAgain, was, onLeave }: CutProps) {
+  const [win, setWin] = useState<Window>(() => was?.win ?? findSpeech(take))
+  const [title, setTitle] = useState(was?.title ?? '')
   const [full, setFull] = useState(false)
   const speaker = useSpeaker()
   const head = useRef<HTMLDivElement>(null)
@@ -243,8 +257,10 @@ function Cut({ take, found, weights, set, onSet, onAgain }: CutProps) {
       done: '',
       made: new Date().toISOString(),
     })
-    if (ok) go(`/piece/${id}`)
-    else setFull(true)
+    if (ok) {
+      onLeave(win, title)
+      go(`/piece/${id}`)
+    } else setFull(true)
   }
   return (
     <>

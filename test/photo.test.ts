@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
 import { drawCloth, type Picture } from '../src/engine/cloth.ts'
 import { layPiece, readPiece } from '../src/engine/layout.ts'
@@ -44,6 +46,14 @@ describe('reading a picture of cloth', () => {
     const p = cloth(1)
     const [l, t, r, b] = [66, 58, p.width - 62, p.height - 67]
     expect(wrong(1, p, [[l, t], [r, t + 4], [r - 3, b], [l + 5, b]])).toBeLessThan(0.02)
+  })
+  // A small screenshot of a printed page, 792 by 398, four bits a color. The first border found
+  // in it has one corner in the wrong place, and the reader used to stop there and refuse it.
+  test('a small screenshot of a printed page', () => {
+    const packed = gunzipSync(readFileSync(new URL('./fixtures/screenshot.gz', import.meta.url)))
+    const data = new Uint8ClampedArray(792 * 398 * 4).fill(255)
+    for (let i = 0; i < 792 * 398 * 3; i++) data[((i / 3) | 0) * 4 + (i % 3)] = (i % 2 ? packed[i >> 1] & 15 : packed[i >> 1] >> 4) * 17
+    expect(wrong(SAMPLES.findIndex((s) => s.id === 'paris'), { width: 792, height: 398, data })).toBeLessThan(0.02)
   })
   test('says so when there is no piece in the picture', () => {
     const blank: Picture = { width: 400, height: 300, data: new Uint8ClampedArray(400 * 300 * 4).fill(200) }
