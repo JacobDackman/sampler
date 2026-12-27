@@ -2,7 +2,9 @@
 
 Stitch a voice, then hear it again.
 
-**Try it: [sampler.amplify.app](https://sampler.amplify.app).** Press *Hear these stitches*, or open *Hear* and try a test photo.
+**[Try it](https://sampler.amplify.app)** · **[Watch the film](VIDEO_URL)** · **[Read the story](ARTICLE_URL)**
+
+Press *Hear these stitches*, or open *Hear* and try a test photo.
 
 Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph it and it speaks, from the stitches alone. (Tested on computer-made photos and one phone photo of a screen so far; see [How well it works](#how-well-it-works).) There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
@@ -40,6 +42,17 @@ The app's own player starts from the same plain sound and finishes it with two s
 | Played from the chart by `docs/reader.py` | 11.6% | |
 
 So the words come from the stitches, and the networks make them sound like a person.
+
+**Is it still the same person?** A line-up: [WeSpeaker's ResNet34](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM), trained on VoxCeleb, learned each reader from their other sentences and had to say who speaks in this one. That takes at least two clips a reader, so it leaves 210 clips by 14 readers; guessing gets 7%.
+
+| Heard | Right reader picked |
+|---|---|
+| Original recordings | 100% |
+| Played from the chart | 95.2% |
+| Played plainly, without the networks | 87.6% |
+| Played from the chart, after an ordinary phone line (159 of the clips) | 89.3% |
+
+Each reader was recorded with one microphone in one room, which helps the program a little.
 
 **Voicemails.** A phone line cuts off everything above about 3,400 Hz, so a voicemail's chart would have its top rows bare. [`src/engine/mend.ts`](src/engine/mend.ts) notices that and works out the missing rows before the chart is drawn, with a network of 744,000 weights trained on LibriTTS-R readers heard with and without a phone line. The rows the phone did carry stay as they were heard. We sent 161 of the clips above, by 16 readers it never heard, through two kinds of phone line in software:
 

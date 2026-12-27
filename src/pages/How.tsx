@@ -116,6 +116,11 @@ export function How() {
           </tbody>
         </table>
         <p>
+          Is it still the same person? We held a line-up. A speaker recognition program got to know 14 of the readers from
+          other sentences, heard 210 of the clips and had to say who was speaking. From the original recordings it was right
+          every time. From the chart it was right 95 times in 100, and 89 after a phone line. Guessing gets 7.
+        </p>
+        <p>
           The two phone lines were made in software, with 161 of the clips. A chart from a voicemail loses more words than one
           from a fresh recording, so listen before you print. The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. The one real photo
           so far was of a page on a computer screen, and every word came back. Nobody has photographed a printed page or a

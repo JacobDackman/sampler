@@ -1,17 +1,22 @@
 import { useEffect } from 'react'
 import { run, useShare } from '../lib/engine.ts'
 
-/** Fetches the player in the background, once, and says so while it does. */
+/** What a person does and a passing robot does not. */
+const SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'] as const
+
+/** Fetches the player in the background, once, as soon as somebody is there, and says so while it does. */
 export function Fetching() {
   const share = useShare()
   useEffect(() => {
     const link = (navigator as { connection?: { saveData?: boolean } }).connection
     if (link?.saveData) return
-    // After the page itself, so neither slows the other down.
-    const go = () => void run('warm', null).catch(() => {})
-    if (document.readyState === 'complete') return go()
-    window.addEventListener('load', go, { once: true })
-    return () => window.removeEventListener('load', go)
+    const stop = () => SIGNS.forEach((s) => window.removeEventListener(s, go))
+    const go = () => {
+      stop()
+      void run('warm', null).catch(() => {})
+    }
+    SIGNS.forEach((s) => window.addEventListener(s, go, { passive: true }))
+    return stop
   }, [])
   if (share === 'failed')
     return (

@@ -198,7 +198,7 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
             <>
               <p className="lead">
                 {why === 'gone'
-                  ? takenBack
+                  ? 'The rest stays sealed.'
                   : ready
                     ? `Strip ${opened + 1} is ready to open.`
                     : `Finish strip ${opened} and this one opens.`}

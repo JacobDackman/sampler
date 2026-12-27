@@ -149,7 +149,7 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
       const s = sizeOn(piece, c)
       return `On ${c}-count: ${s.w.toFixed(1)} x ${s.h.toFixed(1)} in (${(s.w * 2.54).toFixed(0)} x ${(s.h * 2.54).toFixed(0)} cm). Cut the cloth 3 in bigger each way.`
     }),
-    'White or cream cloth. Full crosses, two strands on 14-count, one or two on finer.',
+    'White or cream cloth. Full crosses, two strands on 14-count, one or two on finer. Small arrows mark the middle.',
     'Keep the border, its teeth, the dashed line and the color blocks: a phone needs them.',
     ...(part ? [] : ['Try it before you sew: photograph the picture above at the Hear page of Sampler.']),
     'When it is sewn, photograph it the same way: flat, close, with the whole border in view.',
@@ -178,7 +178,7 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
     const x0 = Math.round((W - cols * CELL) / 2)
     const top = H - 60
     await writeTitle(doc, q, title, bold, H - 30, 11)
-    const tag = `Chart ${n + 1} of ${pages.length}, columns ${a + 1} to ${b}`
+    const tag = `Chart ${n + 1} of ${pages.length}`
     q.drawText(tag, { x: W - M - font.widthOfTextAtSize(tag, 10), y: H - 30, size: 10, font, color: INK })
     for (let r = 0; r < HEIGHT; r++)
       for (let c = from; c < b; c++) {
@@ -191,7 +191,12 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
       const heavy = (c - GUTTER) % 10 === 0
       const x = x0 + (c - from) * CELL
       lines.push([heavy, () => q.drawLine({ start: { x, y: top }, end: { x, y: top - HEIGHT * CELL }, ...rule(heavy) })])
-      if (heavy) q.drawText(String(c), { x: x - font.widthOfTextAtSize(String(c), 7) / 2, y: top + 4, size: 7, font, color: INK })
+      // Strips are numbered as on the screen.
+      const strip = (c - GUTTER) / STRIP + 1
+      if (heavy && c < b && strip <= strips) {
+        const s = `Strip ${strip}`
+        q.drawText(s, { x: x + (STRIP * CELL - font.widthOfTextAtSize(s, 7)) / 2, y: top + 4, size: 7, font, color: INK })
+      }
     }
     for (let r = 0; r <= HEIGHT; r++) {
       const heavy = r % 10 === 0
@@ -203,6 +208,17 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
     for (const [heavy, draw] of lines) if (heavy) draw()
     if (n)
       q.drawRectangle({ x: x0, y: top - HEIGHT * CELL, width: 2 * CELL, height: HEIGHT * CELL, color: rgb(1, 1, 1), opacity: 0.6 })
+    // The middle of the piece, where many people like to begin.
+    const point = (px: number, py: number, dx: number, dy: number) =>
+      q.drawSvgPath(`M 0 0 L ${-4 * dx - 4 * dy} ${-4 * dy - 4 * dx} L ${-4 * dx + 4 * dy} ${-4 * dy + 4 * dx} Z`, { x: px, y: py, color: INK })
+    const mid = piece.width / 2
+    if (mid >= from && mid <= b) {
+      const mx = x0 + (mid - from) * CELL
+      point(mx, top + 1, 0, 1)
+      point(mx, top - HEIGHT * CELL - 1, 0, -1)
+    }
+    if (!n) point(x0 - 1, top - (HEIGHT / 2) * CELL, 1, 0)
+    if (b === piece.width) point(x0 + cols * CELL + 1, top - (HEIGHT / 2) * CELL, -1, 0)
     let x = M
     threads.forEach((t, i) => {
       symbol(q, i + 1, t.rgb, x, 36, 10)
