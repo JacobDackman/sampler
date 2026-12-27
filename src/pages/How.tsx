@@ -134,10 +134,29 @@ export function How() {
           a gift has gone two years without a strip being opened.
         </p>
 
-        <h2>If this site is gone</h2>
+        <h2 id="back">If this site is gone</h2>
         <p>
-          The cloth does not need it. The rules for turning stitches into sound fit on one page. Print it, fold it, and tuck
-          it behind the frame. An AI agent given only that page wrote a player that works, though it loses a few more words than this one.
+          The page does not need it. Everything you print here has a back, with room for a name and a date as on an old
+          photograph, and the rules for hearing the front.
+        </p>
+        <figure className="both">
+          <a href="/stranger/front.jpg">
+            <img src="/stranger/front.jpg" alt="The front: a stitched voice in blue, titled “Who is this?”" loading="lazy" width="1200" height="900" />
+          </a>
+          <a href="/stranger/back.jpg">
+            <img src="/stranger/back.jpg" alt="The back: the same picture with its five parts numbered, the rules in three short columns, and lines to write on" loading="lazy" width="1200" height="900" />
+          </a>
+          <figcaption>The two computer-made photos a stranger got.</figcaption>
+        </figure>
+        <p>
+          We tested that. An AI agent that had never seen this app got those two pictures and nothing else: no code, no
+          website, no hint of the words. In two minutes it wrote its own player. This is what came out, with no neural
+          network to smooth it:
+        </p>
+        <audio controls preload="none" src="/stranger/heard.mp3" aria-label="The page as the stranger heard it" />
+        <p>
+          The reader said “Some time you’ll tell me, please, won’t you?” A speech recognizer heard every word. We tried it
+          twice, with two agents and two pages, and it worked both times.
         </p>
         <details>
           <summary>The whole format</summary>

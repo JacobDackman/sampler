@@ -1006,6 +1006,23 @@ summary {
 .how h2 {
   margin-top: 1.4rem;
 }
+.how .both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.8rem;
+  width: 100%;
+}
+.how .both img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.how .both figcaption {
+  grid-column: 1 / -1;
+}
+.how audio {
+  width: 100%;
+}
 
 @media (max-width: 52rem) {
   .pitch,

@@ -102,11 +102,28 @@ export function Home() {
           <div>
             <h2>On the wall tonight</h2>
             <p>
-              One page, ready to frame or mail. It gives the title and keeps the words to itself. Whoever gets it
-              photographs it, and hears you.
+              A page to frame or mail. It gives the title and keeps the words to itself. Whoever gets it photographs it,
+              and hears you.
             </p>
             <Link to="/make" className="big ghost">
               Make a page
+            </Link>
+          </div>
+        </section>
+        <section>
+          <figure>
+            <img src="/stranger/back.jpg" alt="Computer-made picture of the back of a page: lines for a name and a date, and the rules for hearing the front" loading="lazy" width="1200" height="900" />
+            <figcaption>A computer-made picture of the back of a page.</figcaption>
+          </figure>
+          <div>
+            <h2>It will not need us</h2>
+            <p>
+              Phone companies have erased voicemails, and websites close. So every page has a back: a line for whose voice it is,
+              and the rules for hearing it. An AI agent that got pictures of one page, front and back, and nothing else had
+              the voice playing in two minutes.
+            </p>
+            <Link to="/how#back" className="big ghost">
+              Hear what it heard
             </Link>
           </div>
         </section>

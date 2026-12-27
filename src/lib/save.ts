@@ -6,7 +6,7 @@ export async function savePdf(title: string, piece: Piece, set: string, open?: n
   hand(await chartPdf(title, piece, set, open), `${title} chart`)
 }
 
-/** One page to print and frame. */
+/** A page to print and frame, with its back. */
 export async function saveFrame(title: string, piece: Piece, set: string) {
   const { framePdf } = await import('./pdf.ts')
   hand(await framePdf(title, piece, set, location.host), title)

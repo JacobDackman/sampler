@@ -1,9 +1,10 @@
-/** Two things to print: a page to frame, and the chart to sew from. */
+/** Two things to print: a page to frame, and the chart to sew from. Each ends with the rules for hearing it. */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { drawWeave } from '../engine/cloth.ts'
 import { GUTTER, HEIGHT, STRIP, type Piece } from '../engine/layout.ts'
 import { threadSet } from '../engine/threads.ts'
 import { SHAPES } from '../ui/symbols.ts'
+import { backPage } from './back.ts'
 import { run } from './engine.ts'
 import { hoursFor, sizeOn, stripSpan, threadCounts } from './progress.ts'
 
@@ -13,6 +14,8 @@ const H = 612
 const M = 36
 const CELL = 9
 const COLS = 70
+/** Bare cloth around a drawn piece, in stitches. */
+const MARGIN = 3
 const INK = rgb(0.06, 0.08, 0.11)
 const GREY = rgb(0.72, 0.74, 0.78)
 const tone = (c: number[], k = 0) => rgb(...(c.map((v) => (v / 255) * (1 - k) + k) as [number, number, number]))
@@ -58,7 +61,7 @@ function symbol(p: PDFPage, thread: number, c: number[], x: number, y: number, s
 /** The finished piece, on cloth that carries on until the picture is about `ratio` times as wide as it is high. */
 async function clothJpg(piece: Piece, set: string, ratio: number, taller = false): Promise<ArrayBuffer> {
   const cell = 10
-  const pic = await run('cloth', { piece, set, cell, margin: 3 })
+  const pic = await run('cloth', { piece, set, cell, margin: MARGIN })
   const weave = drawWeave(cell)
   const tile = document.createElement('canvas')
   tile.width = tile.height = cell
@@ -78,7 +81,14 @@ async function clothJpg(piece: Piece, set: string, ratio: number, taller = false
   return blob.arrayBuffer()
 }
 
-/** One page to put on a wall or in the post. It speaks as printed, and the caption does not give the words away. */
+/** The last page of everything printed: how to hear it without this site. */
+async function addBack(doc: PDFDocument, piece: Piece, set: string, what: string, font: PDFFont) {
+  const pic = await doc.embedJpg(await clothJpg(piece, set, 0))
+  const p = backPage(doc, piece, pic, MARGIN, what, font, await doc.embedFont(StandardFonts.HelveticaBold))
+  await drawnText(doc, p, 'The back of a voice', H - M - 20, 25, 400)
+}
+
+/** A page to put on a wall or in the post, and its back. It speaks as printed, and the caption does not give the words away. */
 export async function framePdf(title: string, piece: Piece, set: string, site: string): Promise<Uint8Array<ArrayBuffer>> {
   const doc = await PDFDocument.create()
   doc.setTitle(title || 'A voice')
@@ -94,6 +104,7 @@ export async function framePdf(title: string, piece: Piece, set: string, site: s
   lines.forEach((l, i) =>
     p.drawText(l, { x: W - M - font.widthOfTextAtSize(l, 10.5), y: y + 13 - i * 15, size: 10.5, font, color: INK }),
   )
+  await addBack(doc, piece, set, 'The picture on the front', font)
   return (await doc.save()) as Uint8Array<ArrayBuffer>
 }
 
@@ -200,5 +211,6 @@ export async function chartPdf(title: string, piece: Piece, set: string, open?: 
       x += 30 + font.widthOfTextAtSize(s, 8.5)
     })
   }
+  if (!part) await addBack(doc, piece, set, 'The finished piece', font)
   return (await doc.save()) as Uint8Array<ArrayBuffer>
 }

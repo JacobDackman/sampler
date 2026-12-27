@@ -86,6 +86,10 @@ function Kept({ p }: { p: SavedPiece }) {
             <Icon name="gift" /> {p.gift ? 'See the gift' : 'Send it as a gift'}
           </button>
         </div>
+        <p className="small">
+          The print has a front and a back. Print it on both sides, flipped on the short edge, or tuck the second sheet
+          behind the frame: it tells whoever finds it how to hear the voice without this app.
+        </p>
         <p role="alert" className="trouble">
           {trouble}
         </p>

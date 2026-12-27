@@ -13,7 +13,7 @@ Open a voicemail you can't delete, or say something new, and Sampler turns it in
 ## What you can do with it
 
 - **Make a piece.** Open a saved voicemail or any sound file, or record something new. Choose up to four seconds of it, and the threads.
-- **Print it to frame.** One page with the picture and a title. The words stay a secret until someone photographs it.
+- **Print it to frame.** The picture and a title. The words stay a secret until someone photographs it. The back has lines for a name and a date, and the rules for hearing the front if this app is gone.
 - **Sew it.** A PDF chart with thread numbers, symbols, sizes and an honest guess at the hours.
 - **Hear it grow.** Tick stitches off as you sew and play the piece at any point. It says only what is stitched.
 - **Hear it from a photo.** The reader finds the border, counts its teeth, follows bent cloth or paper, divides out the light and names every stitch.
@@ -23,7 +23,7 @@ Open a voicemail you can't delete, or say something new, and Sampler turns it in
 
 Each column is 25 ms. In the large panel, 32 rows are 32 bands of pitch and the four shades are loudness. The line below is the melody of the speech. Playing it back means making a buzz at that melody and shaping it the way the panel says a mouth did.
 
-The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to outlive this app. To check that it can, an AI agent that was given only that page wrote [docs/reader.py](docs/reader.py). It plays the chart plainly: understandable, and as buzzy as an old robot.
+The whole format is one page: [docs/FORMAT.md](docs/FORMAT.md). It is meant to outlive this app, so everything the app prints carries a short version of it on the back. To check that this is enough, we gave AI agents photos of a front and a back and nothing else. Both wrote a player that works, in about two minutes: [docs/stranger](docs/stranger). An earlier agent, given only the format page, wrote [docs/reader.py](docs/reader.py). It plays the chart plainly: understandable, and as buzzy as an old robot.
 
 The app's own player starts from the same plain sound and finishes it with two small neural networks that run in the browser. They get the chart and nothing else: no words, no recording, no speaker. They fill in the fine grain that a chart has no room for, so the timing, tune and shape of each sound come from the stitches and the grain is a good guess. "How it works" in the app plays both, so you can hear the difference. What they are and where they come from: [public/player](public/player/README.md).
 
