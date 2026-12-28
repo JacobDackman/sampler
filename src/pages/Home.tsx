@@ -118,7 +118,7 @@ export function Home() {
           <div>
             <h2>It will not need us</h2>
             <p>
-              Phone companies have erased voicemails, and websites close. So every page has a back: a line for whose voice it is,
+              Phone companies have erased voicemails, and websites close. So every finished page has a back: a line for whose voice it is,
               and the rules for hearing it. An AI agent that got pictures of one page, front and back, and nothing else had
               the voice playing in two minutes.
             </p>

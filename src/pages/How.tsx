@@ -141,7 +141,7 @@ export function How() {
 
         <h2 id="back">If this site is gone</h2>
         <p>
-          The page does not need it. Everything you print here has a back, with room for a name and a date as on an old
+          The page does not need it. Every finished page has a back, with room for a name and a date as on an old
           photograph, and the rules for hearing the front.
         </p>
         <figure className="both">

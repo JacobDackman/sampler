@@ -1,6 +1,6 @@
 # Can a stranger hear the page?
 
-Every page Sampler prints has a back with the rules for hearing the front. This is the test of that back.
+Every finished page Sampler prints has a back with the rules for hearing the front. This is the test of that back.
 
 An AI agent (Claude Sonnet, started fresh) was given `front.jpg` and `back.jpg` and told to do what the back says. It was told not to open a website, look at other files or use speech recognition. Two minutes later it handed over [`hear.py`](hear.py) and `heard.wav`. Both are here as it left them.
 
