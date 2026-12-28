@@ -184,7 +184,8 @@ export function How() {
           <a href="https://huggingface.co/BSC-LT/vocos-mel-22khz">Vocos-mel-22khz</a> by the Language Technologies Unit of
           the Barcelona Supercomputing Center (Apache License 2.0), which we trained further.{' '}
           <a href="https://github.com/microsoft/onnxruntime">ONNX Runtime Web</a> by Microsoft (MIT) runs them. The
-          typeface is Familjen Grotesk (SIL Open Font License). <a href="/player/README.md">More on the networks</a>
+          typeface is Familjen Grotesk (SIL Open Font License). <a href="/player/README.md">More on the networks</a>.{' '}
+          <a href="https://github.com/JacobDackman/sampler">The code of the whole app</a> is open too (MIT).
         </p>
       </div>
     </>

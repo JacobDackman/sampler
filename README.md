@@ -2,7 +2,7 @@
 
 Stitch a voice, then hear it again.
 
-**[Try it](https://sampler.amplify.app)** · **[Watch the film](VIDEO_URL)** · **[Read the story](ARTICLE_URL)**
+**[Try it](https://sampler.amplify.app)**
 
 Press *Hear these stitches*, or open *Hear* and try a test photo.
 
