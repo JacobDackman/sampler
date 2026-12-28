@@ -106,6 +106,16 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
   }, [piece, done, opened, strips])
   const onHead = (c: number) => moveHead(head.current, c, grid.cols)
   const finished = opened === strips && ready
+  // The last strip is ticked far below. What it was all for is up here.
+  const title = useRef<HTMLHeadingElement>(null)
+  const was = useRef(finished)
+  useEffect(() => {
+    if (finished && !was.current) {
+      title.current?.focus({ preventScroll: true })
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+    was.current = finished
+  }, [finished])
 
   const keep = (d: Uint8Array, g = gift) => {
     const { cells, melody } = packGrid(g.grid)
@@ -149,7 +159,9 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
         label={`The gift so far: ${opened} of ${strips} strips open`}
       />
       <div className="page gift-head">
-        <h1>{finished ? `That is ${label.from}, in thread` : `${label.to}, this is ${label.from}’s voice`}</h1>
+        <h1 ref={title} tabIndex={-1}>
+          {finished ? `That is ${label.from}, in thread` : `${label.to}, this is ${label.from}’s voice`}
+        </h1>
         {opened === 0 ? (
           <>
             <p className="lead">
