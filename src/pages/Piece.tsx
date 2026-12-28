@@ -236,6 +236,8 @@ function Send({ p, counts }: { p: SavedPiece; counts: number[] }) {
 function Sent({ p, gift }: { p: SavedPiece; gift: GiftKeys }) {
   const link = linkOf(gift)
   const [copied, setCopied] = useState(false)
+  const [refused, setRefused] = useState(false)
+  const box = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<Progress | null | 'gone' | 'offline'>(null)
   const [sure, setSure] = useState(false)
   useEffect(() => {
@@ -272,16 +274,22 @@ function Sent({ p, gift }: { p: SavedPiece; gift: GiftKeys }) {
       </p>
       <label className="text">
         The link for {gift.to}
-        <input readOnly value={link} onFocus={(e) => e.target.select()} />
+        <input ref={box} readOnly value={link} onFocus={(e) => e.target.select()} />
       </label>
       <div className="row">
         <button
           type="button"
           className="big"
           onClick={async () => {
-            await navigator.clipboard.writeText(link)
-            setCopied(true)
-            setTimeout(() => setCopied(false), 2500)
+            try {
+              await navigator.clipboard.writeText(link)
+              setRefused(false)
+              setCopied(true)
+              setTimeout(() => setCopied(false), 2500)
+            } catch {
+              setRefused(true)
+              box.current?.select()
+            }
           }}
         >
           <Icon name={copied ? 'done' : 'gift'} /> {copied ? 'Copied' : 'Copy the link'}
@@ -296,6 +304,9 @@ function Sent({ p, gift }: { p: SavedPiece; gift: GiftKeys }) {
               : 'Sure? The link will stop working'}
         </button>
       </div>
+      <p role="alert" className="trouble">
+        {refused && 'This browser does not let a button copy. The link above is selected: hold it, or press Ctrl or ⌘ and C, to copy it.'}
+      </p>
     </>
   )
 }

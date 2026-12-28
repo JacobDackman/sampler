@@ -35,13 +35,26 @@ interface Shelf {
 const KEY = 'sampler'
 /** Shown for a piece nobody named, and left off the page to frame. */
 export const UNTITLED = 'Untitled voice'
-let shelf: Shelf | null = null
+let shelf: Shelf = { pieces: [], gifts: {} }
+/** The stored text that `shelf` stands for. */
+let known: string | null = null
 const watchers = new Set<() => void>()
 
-function load(): Shelf {
-  if (shelf) return shelf
+const stored = () => {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? '') as Partial<Shelf>
+    return localStorage.getItem(KEY)
+  } catch {
+    return known
+  }
+}
+
+/** What is stored now, also when another tab wrote it. The same object for as long as nothing changes. */
+function load(): Shelf {
+  const text = stored()
+  if (text === known) return shelf
+  known = text
+  try {
+    const s = JSON.parse(text ?? '') as Partial<Shelf>
     shelf = { pieces: Array.isArray(s.pieces) ? s.pieces : [], gifts: s.gifts ?? {} }
   } catch {
     shelf = { pieces: [], gifts: {} }
@@ -51,22 +64,26 @@ function load(): Shelf {
 
 /** False when the browser refused to keep it (private mode, or full). */
 function save(next: Shelf): boolean {
-  shelf = next
-  for (const w of watchers) w()
+  const text = JSON.stringify(next)
+  let kept = true
   try {
-    localStorage.setItem(KEY, JSON.stringify(next))
-    return true
+    localStorage.setItem(KEY, text)
   } catch {
-    return false
+    kept = false
   }
+  shelf = next
+  known = stored()
+  tell()
+  return kept
 }
 
-if (typeof window !== 'undefined')
-  window.addEventListener('storage', (e) => {
-    if (e.key !== KEY) return
-    shelf = null
-    for (const w of watchers) w()
-  })
+const tell = () => {
+  for (const w of watchers) w()
+}
+// A phone puts tabs to sleep, and a sleeping tab is not told what another one stored.
+if (typeof window !== 'undefined') {
+  for (const e of ['storage', 'pageshow', 'focus']) window.addEventListener(e, tell)
+}
 
 const watch = (f: () => void) => {
   watchers.add(f)
@@ -86,7 +103,13 @@ export const editPiece = (id: string, change: Partial<SavedPiece>) => {
 }
 export const dropPiece = (id: string) => save({ ...load(), pieces: load().pieces.filter((p) => p.id !== id) })
 export const findGift = (open: string) => load().gifts[open]
-export const putGift = (open: string, g: SavedGift) => save({ ...load(), gifts: { ...load().gifts, [open]: g } })
+/** Keep a gift's progress. A tab that is behind never takes back a strip another tab opened. */
+export function putGift(open: string, g: SavedGift): boolean {
+  const s = load()
+  const was = s.gifts[open]
+  const ahead = was?.key === g.key && was.opened > g.opened
+  return save({ ...s, gifts: { ...s.gifts, [open]: ahead ? { ...was, done: g.done } : g } })
+}
 
 export function gridOf(p: Pick<SavedPiece, 'cols' | 'cells' | 'melody'>): VoiceGrid {
   const cells = fromBase64(p.cells).map((v) => Math.min(SHADES, v))

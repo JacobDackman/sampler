@@ -136,7 +136,7 @@ figcaption {
 }
 .top nav {
   display: flex;
-  gap: clamp(1rem, 3vw, 2.2rem);
+  gap: clamp(0.7rem, 3.5vw, 2.2rem);
 }
 .top nav a:hover,
 .top nav a[aria-current] {
@@ -156,6 +156,11 @@ figcaption {
 .fetching span {
   display: block;
   padding: 0.55rem var(--side) 0.45rem;
+}
+.fetching .quiet {
+  min-height: 2rem;
+  margin-left: 0.9rem;
+  color: inherit;
 }
 .fetching i {
   display: block;
@@ -1096,6 +1101,12 @@ summary {
   }
   .top nav a:last-child {
     white-space: nowrap;
+  }
+}
+@media (max-width: 22rem) {
+  .top {
+    gap: 0.5rem;
+    font-size: 0.9375rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

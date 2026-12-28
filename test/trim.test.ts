@@ -16,6 +16,15 @@ test('finds the words and leaves the silence', () => {
   expect((w.from + w.strips * STRIP_SAMPLES) / RATE).toBeGreaterThanOrEqual(3.1)
   expect(w.strips).toBeLessThanOrEqual(7)
 })
+test('of a long recording, takes the sentences that fit whole', () => {
+  const x = tone(1, 3.2, 12)
+  tone(3.7, 7, 12).forEach((v, i) => (x[i] = Math.abs(v) > 0.01 ? v : x[i]))
+  const w = findSpeech(x)
+  expect(w.from / RATE).toBeLessThanOrEqual(1)
+  const end = (w.from + w.strips * STRIP_SAMPLES) / RATE
+  expect(end).toBeGreaterThanOrEqual(3.2)
+  expect(end).toBeLessThan(3.7)
+})
 test('never asks for more or less than a piece can hold', () => {
   expect(findSpeech(tone(0, 7, 7)).strips).toBe(16)
   expect(findSpeech(tone(1, 1.05, 2)).strips).toBeGreaterThanOrEqual(2)

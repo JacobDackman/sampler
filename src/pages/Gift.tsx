@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { STRIP, layPiece } from '../engine/layout.ts'
 import { GiftError, seeGift, takeStrip, type GiftTrouble, type OpenGift } from '../lib/gifts.ts'
 import { countSpan, hoursFor, stripSpan } from '../lib/progress.ts'
-import { doneOf, findGift, gridOf, packDone, packGrid, putGift } from '../lib/store.ts'
+import { doneOf, findGift, gridOf, packDone, packGrid, putGift, useShelf, type SavedGift } from '../lib/store.ts'
 import { savePdf } from '../lib/save.ts'
 import { usePlayLabel, useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
@@ -19,17 +19,30 @@ const TROUBLE: Record<GiftTrouble, [string, string]> = {
   'wrong-key': ['This link does not open the gift', 'The part after the # is the key, and it is missing or was changed on the way. Ask for the whole link again.'],
 }
 
+const fromKept = (k: SavedGift): OpenGift => ({
+  label: k.label,
+  strips: k.strips,
+  opened: k.opened,
+  grid: gridOf({ ...k, cols: k.strips * STRIP }),
+})
+
 export function Gift({ open }: { open: string }) {
   const [key] = useState(() => location.hash.slice(1) || findGift(open)?.key || '')
-  const [gift, setGift] = useState<OpenGift | null>(null)
+  const [seen, setGift] = useState<OpenGift | null>(null)
   const [why, setWhy] = useState<GiftTrouble | null>(null)
+  // Another tab may have opened more of it since.
+  const kept = useShelf().gifts[open]
+  const gift = useMemo(
+    () => (seen && kept?.key === key && kept.opened > seen.opened ? fromKept(kept) : seen),
+    [seen, kept, key],
+  )
   useEffect(() => {
     if (!key) return setWhy('wrong-key')
     seeGift(open, key).then(setGift, (e) => {
       // Strips already opened are kept here, so they stay sewable whatever happens.
       const kept = findGift(open)
       if (kept?.key === key && kept.opened)
-        setGift({ label: kept.label, strips: kept.strips, opened: kept.opened, grid: gridOf({ ...kept, cols: kept.strips * STRIP }) })
+        setGift(fromKept(kept))
       setWhy(e instanceof GiftError ? e.why : 'offline')
     })
   }, [open, key])
@@ -74,7 +87,8 @@ interface OpenedProps {
 function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
   const { label, grid, strips, opened } = gift
   useTheme(label.set)
-  const [done, setDone] = useState<Uint8Array>(() => doneOf(findGift(open)?.done ?? '', grid.cols))
+  const marks = useShelf().gifts[open]?.done ?? ''
+  const done = useMemo(() => doneOf(marks, grid.cols), [marks, grid.cols])
   const [busy, setBusy] = useState(false)
   const [trouble, setTrouble] = useState('')
   // Shown beside the button that failed, which on a phone is far from the top.
@@ -94,7 +108,6 @@ function Opened({ open, secret, gift, onGift, onWhy, why }: OpenedProps) {
   const finished = opened === strips && ready
 
   const keep = (d: Uint8Array, g = gift) => {
-    setDone(d)
     const { cells, melody } = packGrid(g.grid)
     if (!putGift(open, { key: secret, done: packDone(d), label, strips, opened: g.opened, cells, melody }))
       setTrouble('This browser will not store your progress. Keep the link safe, and expect to tick stitches off again.')

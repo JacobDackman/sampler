@@ -1,11 +1,41 @@
 /** One voice at a time, for the whole app. */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { RATE, SPEC, type VoiceGrid } from '../engine/voice.ts'
 import { audio, play, toSamples, type Playing } from './audio.ts'
 import { run, useShare } from './engine.ts'
 
 let current: Playing | null = null
 let turn = 0
+
+/** Set while somebody has been waiting a while for the player to arrive: speaks without it. */
+let plainly: (() => void) | null = null
+const watchers = new Set<() => void>()
+const offer = (f: typeof plainly) => {
+  plainly = f
+  for (const w of watchers) w()
+}
+export const usePlainly = () =>
+  useSyncExternalStore(
+    (f) => (watchers.add(f), () => watchers.delete(f)),
+    () => plainly,
+  )
+/** How long a listener waits before the plainer voice is offered, in ms. */
+const PATIENCE = 2000
+
+/** Speak a grid with the full player, or with the built-in one if the listener asks not to wait. */
+async function speak(g: VoiceGrid, wanted: () => boolean) {
+  let timer = 0
+  let mine: typeof plainly = null
+  const asked = new Promise<void>((yes) => {
+    timer = window.setTimeout(() => wanted() && offer((mine = yes)), PATIENCE)
+  })
+  try {
+    return await Promise.race([run('speak', g), asked.then(() => run('plain', g))])
+  } finally {
+    clearTimeout(timer)
+    if (mine && plainly === mine) offer(null)
+  }
+}
 
 export interface Speaker {
   playing: boolean
@@ -42,7 +72,10 @@ export function useSpeaker(): Speaker {
   const [waiting, setWaiting] = useState(false)
   const mine = useRef(0)
   const hush = useCallback(() => {
-    if (mine.current === turn) current?.stop()
+    if (mine.current === turn) {
+      current?.stop()
+      offer(null)
+    }
     mine.current = -1
     setPlaying(false)
     setWaiting(false)
@@ -51,6 +84,7 @@ export function useSpeaker(): Speaker {
     // Browsers only allow sound that starts inside a tap, so wake it up first.
     audio()
     current?.stop()
+    offer(null)
     const id = ++turn
     mine.current = id
     setPlaying(true)
@@ -61,7 +95,7 @@ export function useSpeaker(): Speaker {
           ? { samples: await load(what), rate: RATE }
           : what instanceof Float32Array
             ? { samples: what, rate: RATE }
-            : await run(plain ? 'plain' : 'speak', what)
+            : await (plain ? run('plain', what) : speak(what, () => id === turn && mine.current === id))
       if (id !== turn || mine.current !== id) return
       setWaiting(false)
       current = play(x.samples, x.rate, (t) => onHead?.((t * 1000) / SPEC.columnMs))

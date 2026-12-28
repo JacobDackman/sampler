@@ -245,6 +245,9 @@ const NAMES = ['Top left', 'Top right', 'Bottom right', 'Bottom left']
 
 function Corners({ q, W, H, onMove }: { q: Quad; W: number; H: number; onMove: (q: Quad) => void }) {
   const held = useRef(-1)
+  const first = useRef<SVGRectElement>(null)
+  // The button that led here is gone, so the keyboard continues from the first corner.
+  useEffect(() => first.current?.focus({ preventScroll: true }), [])
   const put = (i: number, p: Point) =>
     onMove(q.map((o, j) => (j === i ? [Math.max(0, Math.min(W, p[0])), Math.max(0, Math.min(H, p[1]))] : o)) as Quad)
   const move = (e: Press<SVGRectElement>, i: number) => {
@@ -256,6 +259,7 @@ function Corners({ q, W, H, onMove }: { q: Quad; W: number; H: number; onMove: (
   return q.map(([x, y], i) => (
     <rect
       key={i}
+      ref={i ? undefined : first}
       className="corner"
       x={x - s / 2}
       y={y - s / 2}

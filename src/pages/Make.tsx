@@ -18,10 +18,15 @@ import { Trim } from '../ui/Trim.tsx'
 import { cameBack, go } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
+/** A voicemail to try the page with. */
+const SAMPLE = '/voices/voicemail.mp3'
+
 interface Taken {
   take: Float32Array
   /** It came from a file, so it may be anybody's voice. */
   found: boolean
+  /** It is the sample, so nobody mistakes it for a person. */
+  made?: boolean
   weights: ArrayBuffer | null
 }
 
@@ -55,14 +60,20 @@ export function Make() {
 function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
   const [live, setLive] = useState<Recording | null>(null)
   const [trouble, setTrouble] = useState('')
+  const [opening, setOpening] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const recording = useRef<Recording | null>(null)
   useEffect(() => {
     void mendWeights()
+    // The link /make#sample opens the sample at once.
+    if (location.hash === '#sample') {
+      history.replaceState(null, '', '/make')
+      void trySample()
+    }
     return () => recording.current?.cancel()
   }, [])
 
-  const accept = async (x: Float32Array, found: boolean) => {
+  const accept = async (x: Float32Array, found: boolean, made = false) => {
     let top = 0
     for (const v of x) top = Math.max(top, Math.abs(v))
     if (top < 0.004) {
@@ -71,7 +82,7 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
       )
     }
     if (x.length < SHORTEST) return setTrouble('That is too short to hold a word. A piece needs half a second or more.')
-    onTake({ take: x, found, weights: await mendWeights() })
+    onTake({ take: x, found, made, weights: await mendWeights() })
   }
   const begin = async () => {
     setTrouble('')
@@ -101,11 +112,25 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
   const pick = async (f: File | undefined) => {
     if (!f) return
     setTrouble('')
+    setOpening(true)
     try {
       await accept(await toSamples(f), true)
     } catch {
       setTrouble(`${f.name} is not a sound this browser can open. MP3, M4A and WAV usually work.`)
     }
+    setOpening(false)
+  }
+  const trySample = async () => {
+    setTrouble('')
+    setOpening(true)
+    try {
+      const r = await fetch(SAMPLE)
+      if (!r.ok) throw new Error(SAMPLE)
+      await accept(await toSamples(await r.blob()), true, true)
+    } catch {
+      setTrouble('The sample did not load. Check your connection.')
+    }
+    setOpening(false)
   }
   useLive(canvas, live, set, finish)
 
@@ -119,18 +144,27 @@ function Take({ set, onTake }: { set: string; onTake: (take: Taken) => void }) {
       <canvas ref={canvas} className="live" aria-hidden="true" />
       <div className="row">
         {!live && (
-          <label className="big file">
-            Open a voicemail
-            <input type="file" accept="audio/*" onChange={(e) => pick(e.target.files?.[0])} />
+          <label className="big file" aria-busy={opening}>
+            {opening ? 'Opening it…' : 'Open a voicemail'}
+            <input type="file" accept="audio/*" disabled={opening} onChange={(e) => pick(e.target.files?.[0])} />
           </label>
         )}
-        <button type="button" className={live ? 'big' : 'big ghost'} onClick={live ? finish : begin}>
+        <button type="button" className={live ? 'big' : 'big ghost'} onClick={live ? finish : begin} disabled={opening}>
           <Icon name={live ? 'stop' : 'mic'} /> {live ? 'Done' : 'Record'}
         </button>
       </div>
       <p role="alert" className="trouble">
         {trouble}
       </p>
+      {!live && (
+        <p>
+          Nothing at hand?{' '}
+          <button type="button" className="quiet" onClick={trySample} disabled={opening}>
+            Try a sample voicemail
+          </button>
+          , spoken by a computer-made voice.
+        </p>
+      )}
       {!live && (
         <p className="small">
           MP3, M4A and WAV files work. On an iPhone, open the voicemail, tap Share and save it to Files. Most Android voicemail
@@ -219,7 +253,7 @@ interface CutProps extends Taken {
 
 type Which = 'stitches' | 'voice'
 
-function Cut({ take, found, weights, set, onSet, onAgain, was, onLeave }: CutProps) {
+function Cut({ take, found, made, weights, set, onSet, onAgain, was, onLeave }: CutProps) {
   const [win, setWin] = useState<Window>(() => was?.win ?? findSpeech(take))
   const [title, setTitle] = useState(was?.title ?? '')
   const [full, setFull] = useState(false)
@@ -270,6 +304,7 @@ function Cut({ take, found, weights, set, onSet, onAgain, was, onLeave }: CutPro
           <h1 ref={top} tabIndex={-1}>
             {found ? 'Here they are in thread' : 'Here you are in thread'}
           </h1>
+          {made && <p className="small">This is the sample. The voice on it is computer-made.</p>}
           <Trim take={take} win={win} onWin={setWin} />
           <div className="row">
             <button type="button" className="big" aria-pressed={on('stitches')} onClick={() => say('stitches')}>

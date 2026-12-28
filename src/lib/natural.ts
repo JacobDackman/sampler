@@ -34,6 +34,7 @@ async function load(onShare: (share: number) => void, off: AbortController): Pro
         got[i] = BYTES[i]
         return unpack(await kept.blob())
       }
+      onShare(0)
       const r = await fetch(url, { signal: off.signal })
       if (!r.ok || !r.body) throw new Error(`${url} did not load`)
       const chunks: Uint8Array<ArrayBuffer>[] = []
