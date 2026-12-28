@@ -148,6 +148,7 @@ figcaption {
   left: 0;
   right: 0;
   bottom: 0;
+  max-width: none;
   background: var(--t4);
   color: #fff;
   font-size: 0.9375rem;
