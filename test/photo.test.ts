@@ -42,6 +42,18 @@ describe('reading a picture of cloth', () => {
     }
     expect(wrong(2, p)).toBeLessThan(0.02)
   })
+  // As in the first photo of a real page, printed in black and lying under a lamp: the ink on one side shone back.
+  test.each([0.12, -0.12])('with a lamp that shines back from the ink on one side (%f)', (most) => {
+    const p = cloth(0)
+    for (let i = 0; i < p.data.length; i += 4) {
+      const x = ((i / 4) % p.width) / p.width
+      const u = Math.abs(most) * (most > 0 ? x : 1 - x)
+      const gray = 0.25 * p.data[i] + 0.6 * p.data[i + 1] + 0.15 * p.data[i + 2]
+      const lit = u + (1 - u) * (gray / 255) ** 2.2
+      p.data.fill(255 * lit ** (1 / 2.2), i, i + 3)
+    }
+    expect(wrong(0, p)).toBeLessThan(0.02)
+  })
   test('with corners placed by hand, roughly', () => {
     const p = cloth(1)
     const [l, t, r, b] = [66, 58, p.width - 62, p.height - 67]

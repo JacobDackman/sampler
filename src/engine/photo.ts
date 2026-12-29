@@ -998,6 +998,104 @@ function bareSpots(cols: number): Point[] {
   return out
 }
 
+/** How much the two keys count against the stitches in between. */
+const HOLD = 300
+
+/**
+ * Light that ink or thread throws back at the camera lies over dark stitches like a veil: black turns gray, and bare
+ * cloth hardly changes. Under a lamp one side can have much more of it than the other. The key stands at both ends,
+ * so it shows by how much, and the stitches in between show the rest.
+ */
+class Veil {
+  private k = [0, 0, 0, 0, 0, 0]
+  private w: number
+  constructor(plain: (x: number, y: number) => number[], cols: number) {
+    const w = (this.w = widthOf(cols))
+    const mid = (v: number[]) => v.sort((p, q) => p - q)[v.length >> 1]
+    const ends = [0, 1].map((end) =>
+      Array.from({ length: MELODY_THREAD }, (_, t) => {
+        const s: number[][] = []
+        for (const k of keyBlocks(cols))
+          if (k.thread === t + 1 && k.x > w / 2 === (end === 1))
+            for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) s.push(plain(k.x + x, k.y + y))
+        return [0, 1, 2].map((ch) => mid(s.map((v) => v[ch])))
+      }),
+    )
+    // What is seen is r + u * (1 - r), where r is the thread and u the veil. Only differences in u can be told.
+    const u = [0, 0]
+    let r = ends[0].map((v) => [...v])
+    for (let it = 0; it < 20; it++) {
+      r = r.map((v, t) => v.map((_, ch) => (ends[0][t][ch] - u[0]) / (1 - u[0]) / 2 + (ends[1][t][ch] - u[1]) / (1 - u[1]) / 2))
+      for (const e of [0, 1]) {
+        let a = 0
+        let b = 0
+        r.forEach((v, t) =>
+          v.forEach((q, ch) => {
+            a += (ends[e][t][ch] - q) * (1 - q)
+            b += (1 - q) ** 2
+          }),
+        )
+        u[e] = a / b
+      }
+      const low = Math.min(u[0], u[1])
+      u[0] -= low
+      u[1] -= low
+    }
+    const first = [(u[0] + u[1]) / 2, (u[1] - u[0]) / 2, 0, 0, 0, 0]
+    this.k = first
+    if (Math.abs(u[1] - u[0]) > 0.6) return
+    const spots: { f: number[]; c: number[]; t: number; g: number }[] = []
+    for (let y = 0; y < VOICE_ROWS; y++)
+      for (let x = 0; x < cols; x++) spots.push({ f: this.basis(GUTTER + x, VOICE_TOP + y), c: plain(GUTTER + x, VOICE_TOP + y), t: 0, g: 1 })
+    for (const k of keyBlocks(cols))
+      for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) spots.push({ f: this.basis(k.x + x, k.y + y), c: plain(k.x + x, k.y + y), t: k.thread, g: 3 })
+    const root = r.map((v) => v.map((q) => Math.cbrt(Math.max(0, q))))
+    for (let it = 0; it < 4; it++) {
+      const A = Array.from({ length: 6 }, () => new Float64Array(7))
+      for (const s of spots) {
+        const v = s.f.reduce((a, q, i) => a + q * this.k[i], 0)
+        let t = s.t
+        if (!t) {
+          const seen = s.c.map((q) => Math.cbrt(Math.max(0, (q - v) / (1 - v))))
+          const far = (c: number[]) => c.reduce((a, q, ch) => a + (q - seen[ch]) ** 2, 0)
+          let best = far([1, 1, 1])
+          for (let i = 1; i <= SHADES; i++) {
+            const d = far(root[i - 1])
+            if (d < best) {
+              best = d
+              t = i
+            }
+          }
+          if (!t || best > 0.02) continue
+        }
+        const q = r[t - 1]
+        for (let ch = 0; ch < 3; ch++) {
+          const lit = 1 - q[ch]
+          const off = s.c[ch] - q[ch]
+          for (let i = 0; i < 6; i++) {
+            for (let j = 0; j < 6; j++) A[i][j] += s.g * s.f[i] * s.f[j] * lit * lit
+            A[i][6] += s.g * s.f[i] * lit * off
+          }
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        A[i][i] += HOLD
+        A[i][6] += HOLD * first[i]
+      }
+      this.k = [...solve(A)]
+    }
+  }
+  private basis(x: number, y: number): number[] {
+    const u = (x / this.w) * 2 - 1
+    const v = (y / HEIGHT) * 2 - 1
+    return [1, u, v, u * u, u * v, v * v]
+  }
+  lift(c: number[], x: number, y: number): number[] {
+    const u = Math.max(-0.5, Math.min(0.7, this.basis(x, y).reduce((a, q, i) => a + q * this.k[i], 0)))
+    return c.map((q) => (q - u) / (1 - u))
+  }
+}
+
 /** Smooth brightness of the bare cloth over the whole piece, per color. */
 class Lamp {
   private k: Float64Array[]
@@ -1181,12 +1279,14 @@ function readWith(light: Light, m: Mesh): Try {
       }),
     w,
   )
-  // Color of a stitch relative to the cloth next to it. The cube root spreads
-  // dark threads apart about as much as light ones.
-  const tint = (x: number, y: number): number[] => {
+  /** Color of a stitch relative to the cloth next to it. */
+  const plain = (x: number, y: number): number[] => {
     const c = sample(x, y)
-    return [0, 1, 2].map((ch) => Math.cbrt(Math.max(0, c[ch]) / lamp.at(x, y, ch)))
+    return [0, 1, 2].map((ch) => Math.max(0, c[ch]) / lamp.at(x, y, ch))
   }
+  const veil = new Veil(plain, cols)
+  // The cube root spreads dark threads apart about as much as light ones.
+  const tint = (x: number, y: number): number[] => veil.lift(plain(x, y), x, y).map((v) => Math.cbrt(Math.max(0, v)))
   const key: number[][] = [[1, 1, 1]]
   for (let t = 1; t <= MELODY_THREAD; t++) {
     const s: number[][] = []
