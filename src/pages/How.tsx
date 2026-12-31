@@ -166,8 +166,9 @@ export function How() {
         </p>
         <audio controls preload="none" src="/stranger/heard.mp3" aria-label="The page as the stranger heard it" />
         <p>
-          The reader said “Some time you’ll tell me, please, won’t you?” A speech recognizer heard every word. We tried it
-          twice, with two agents and two pages, and it worked both times.
+          The reader said “Some time you’ll tell me, please, won’t you?” A speech recognizer heard every word. It was
+          the second try. The first agent, with another page, got every word but one and told us what was unclear, so we
+          reworded the back.
         </p>
         <details>
           <summary>The whole format</summary>
