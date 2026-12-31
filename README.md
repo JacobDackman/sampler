@@ -84,7 +84,7 @@ The ink had thrown the lamp's light back at the camera, more on one side than on
 | The photo as it came from the phone, 4000 by 3000 | 27.1% | 10.0% |
 | [`print.jpg`](public/photos/print.jpg), the same photo at 2000 by 1500 | 28.5% | 10.0% |
 
-It is one page, one printer and one phone, and the sentence is one of the app's own samples, which are among the clearest we found. You can [try the photo yourself](https://sampler.amplify.app/hear#print). Apart from its size it is as the phone took it.
+It is one page, one printer and one phone, and the sentence is one of the app's own samples, which are among the clearest we found. You can [try the photo yourself](https://sampler.amplify.app/hear#print). We made it smaller and took out the camera's own data (time and model); nothing else in it was changed.
 
 The photo row in the first table was measured before this change. On the same 213 pictures the new reader names 3 squares in 10,000 differently, so we let the row stand.
 
