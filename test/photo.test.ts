@@ -75,7 +75,7 @@ describe('reading a picture of cloth', () => {
     for (let i = 0; i < 1200 * 900; i++) data.fill((i % 2 ? packed[i >> 1] >> 4 : packed[i >> 1] & 15) * 17, i * 4, i * 4 + 3)
     const got = readPiece(readPhoto({ width: 1200, height: 900, data }).piece)
     expect(got.cols).toBe(120)
-    // It was 28% before the reader took off the shine of the lamp. The whole photo gives 7%, this small one 11%.
+    // It was 28% before the reader took off the shine of the lamp. The whole photo gives 10%, this small one 11%.
     expect(got.cells.reduce((n, v, k) => n + (v !== want[k] ? 1 : 0), 0) / want.length).toBeLessThan(0.13)
   })
   test('says so when there is no piece in the picture', () => {

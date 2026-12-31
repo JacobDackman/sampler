@@ -8,9 +8,9 @@ Press *Hear these stitches*, or open *Hear* and try a test photo.
 
 Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph it and it speaks, from the stitches alone. (Tested on computer-made photos and one real printed page so far, not yet on thread; see [How well it works](#how-well-it-works).) There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
-![A stitched voice on a table](docs/images/flat.jpg)
+![A photo of a printed page on a wooden table: a voice in black and gray cross-stitch inside a border, the title "For Anna", and the shadow of a head and a phone](public/photos/print.jpg)
 
-*A computer-made picture of a finished piece, used to test the photo reader. It says "Your mother, the queen, was standing by"*
+*A real page, printed at home in black ink and photographed with a phone. It says "Do you remember that first walk we took together in Paris?"*
 
 ## What you can do with it
 
@@ -75,11 +75,18 @@ The reader got the width of all 213 pieces right. The photos came from a separat
 
 ### The first real page
 
-![A photo of a printed page on a wooden table, with the shadow of a head and a phone on it](public/photos/print.jpg)
+That is the photo at the top of this file. The app was written by Claude, an AI. The person who entered it in the competition printed a page at home, in black ink, and photographed it with a phone under a lamp. They had no idea what it was going to say. The app found the border at the first try, and they heard "Do you remember that first walk we took together in Paris?", every word. But the "s" at the end of "Paris" had a lisp.
 
-The app was written by Claude, an AI, and the person who entered it in the competition printed a page at home, in black ink, and photographed it with a phone under a lamp. They had no idea what it was going to say. The app found the border at the first try, and they heard "Do you remember that first walk we took together in Paris?", every word. But the "s" at the end of "Paris" had a lisp.
+The ink had thrown the lamp's light back at the camera, more on one side than on the other. So the thread key and the stitches no longer matched, and more than a quarter of the squares in the voice panel were read in the wrong shade, nearly all of them by one. None of our computer-made photos had shown that. The reader now works out that shine from the two thread keys and the stitches and takes it off before it names a shade ([`src/engine/photo.ts`](src/engine/photo.ts)). In the same photo a tenth are wrong now, and the same person says the voice sounds good.
 
-The ink had thrown the lamp's light back at the camera, more on one side than on the other. So the thread key and the stitches no longer matched, and 27.8% of the voice stitches were read in the wrong shade, nearly all of them by one. None of our computer-made photos had shown that. The reader now works out that shine from the two thread keys and the stitches and takes it off before it names a shade ([`src/engine/photo.ts`](src/engine/photo.ts)). In the same photo 6.5% are wrong now, and the same person says the voice sounds good. It is one page, one printer and one phone. You can [try the photo yourself](https://sampler.amplify.app/hear#print).
+| Squares in the wrong shade | Before | Now |
+|---|---|---|
+| The photo as it came from the phone, 4000 by 3000 | 27.1% | 10.0% |
+| [`print.jpg`](public/photos/print.jpg), the same photo at 2000 by 1500 | 28.5% | 10.0% |
+
+It is one page, one printer and one phone, and the sentence is one of the app's own samples, which are among the clearest we found. You can [try the photo yourself](https://sampler.amplify.app/hear#print). Apart from its size it is as the phone took it.
+
+The photo row in the first table was measured before this change. On the same 213 pictures the new reader names 3 squares in 10,000 differently, so we let the row stand.
 
 ## What came before
 

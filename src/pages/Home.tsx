@@ -149,16 +149,16 @@ export function Home() {
         </section>
         <section>
           <figure>
-            <img src="/photos/mistakes.jpg" alt="Computer-made picture of a piece on a wooden table, with a few wrong stitches" loading="lazy" width="1600" height="1200" />
-            <figcaption>A computer-made test picture, not a photo of real cloth.</figcaption>
+            <img src="/photos/print.jpg" alt="Photo of a printed page on a wooden table: a voice in black and gray cross-stitch, with the shadow of a head and a phone on the paper" loading="lazy" width="2000" height="1500" />
+            <figcaption>A real page, printed at home in black ink and photographed with a phone.</figcaption>
           </figure>
           <div>
             <h2>Read by eye, not by lookup</h2>
             <p>
-              The app finds the border, counts its teeth, straightens the cloth and turns each stitch back into sound.
+              The app finds the border, counts its teeth, straightens the paper or cloth and turns each stitch back into sound.
               Nothing is matched against a database, so no service has to outlive the page or the cloth.
             </p>
-            <Link to="/hear#mistakes" className="big ghost">
+            <Link to="/hear#print" className="big ghost">
               Try it with this picture
             </Link>
           </div>

@@ -127,8 +127,9 @@ export function How() {
         </p>
         <p>
           Then came <Link to="/hear#print">a real one</Link>: a page from a printer at home, in black ink, under a lamp, taken with a phone.
-          Every word came back, but the “s” in “Paris” had a lisp. The ink had thrown the lamp’s light back at the camera, and 28 stitches in 100
-          were read in the wrong shade. Now the app works out that shine and takes it off first, which leaves 7 in 100. Nobody has
+          Every word came back, but the “s” in “Paris” had a lisp. The ink had thrown the lamp’s light back at the camera, and more
+          than a quarter of the squares were read in the wrong shade. Now the app works out that shine and takes it off first, which leaves
+          a tenth. The sentence is one of our four samples, which are among the clearest we found. Nobody has
           photographed a sewn piece yet, and real cloth will bring surprises.
         </p>
 
