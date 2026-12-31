@@ -5,7 +5,7 @@ import { gridOf } from '../lib/store.ts'
 import { useSpeaker } from '../lib/voice.ts'
 import { Cloth, moveHead } from '../ui/Cloth.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { toAnchor } from '../ui/route.tsx'
+import { Link, toAnchor } from '../ui/route.tsx'
 import { useTheme } from '../ui/theme.ts'
 
 type Which = 'cloth' | 'plain' | 'voice'
@@ -122,9 +122,14 @@ export function How() {
         </p>
         <p>
           The two phone lines were made in software, with 161 of the clips. A chart from a voicemail loses more words than one
-          from a fresh recording, so listen before you print. The photos were computer-made: drawn cloth, bent, tilted, badly lit, blurred and compressed. The one real photo
-          so far was of a page on a computer screen, and every word came back. Nobody has photographed a printed page or a
-          sewn piece yet, and real cloth will bring surprises.
+          from a fresh recording, so listen before you print. The photos were computer-made:
+          drawn cloth, bent, tilted, badly lit, blurred and compressed.
+        </p>
+        <p>
+          Then came <Link to="/hear#print">a real one</Link>: a page from a printer at home, in black ink, under a lamp, taken with a phone.
+          Every word came back, but the “s” in “Paris” had a lisp. The ink had thrown the lamp’s light back at the camera, and 28 stitches in 100
+          were read in the wrong shade. Now the app works out that shine and takes it off first, which leaves 7 in 100. Nobody has
+          photographed a sewn piece yet, and real cloth will bring surprises.
         </p>
 
         <h2>Sealed gifts</h2>

@@ -6,7 +6,7 @@ Stitch a voice, then hear it again.
 
 Press *Hear these stitches*, or open *Hear* and try a test photo.
 
-Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph it and it speaks, from the stitches alone. (Tested on computer-made photos and one phone photo of a screen so far; see [How well it works](#how-well-it-works).) There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
+Open a voicemail you can't delete, or say something new, and Sampler turns it into cross-stitch. Print the page and frame it tonight, or sew it by hand. Photograph it and it speaks, from the stitches alone. (Tested on computer-made photos and one real printed page so far, not yet on thread; see [How well it works](#how-well-it-works).) There is no recording behind it, no code to scan and no lookup: every stitch is a small piece of the sound.
 
 ![A stitched voice on a table](docs/images/flat.jpg)
 
@@ -71,7 +71,15 @@ A clean picture of a page, such as a screenshot, should be the easy case, and it
 
 Some sets of clips are simply harder, so compare each number with the originals above it. Two earlier sets, heard through an earlier player and with the recognizer’s second tries turned off, gave 6.4%, 13.9% and 17.1% (129 clips) and 8.5%, 18.0% and 21.3% (154 clips) for the originals, the chart and the photos. The first showed that the photo reader sometimes slipped a tooth on bent cloth, which we fixed. The player changed after the first real phone photo, of a page on a computer screen: every word came back, but the voice sounded metallic and scratchy. The networks came out of that.
 
-The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a page printed on paper, or on a piece sewn by hand.** The one real photo so far was of a page on a screen.
+The reader got the width of all 213 pieces right. The photos came from a separate camera simulator that bends, tilts, shades, blurs and compresses a drawing of the cloth. **It has not yet been tested on a piece sewn by hand.**
+
+### The first real page
+
+![A photo of a printed page on a wooden table, with the shadow of a head and a phone on it](public/photos/print.jpg)
+
+The app was written by Claude, an AI, and the person who entered it in the competition printed a page at home, in black ink, and photographed it with a phone under a lamp. They had no idea what it was going to say. The app found the border at the first try, and they heard "Do you remember that first walk we took together in Paris?", every word. But the "s" at the end of "Paris" had a lisp.
+
+The ink had thrown the lamp's light back at the camera, more on one side than on the other. So the thread key and the stitches no longer matched, and 27.8% of the voice stitches were read in the wrong shade, nearly all of them by one. None of our computer-made photos had shown that. The reader now works out that shine from the two thread keys and the stitches and takes it off before it names a shade ([`src/engine/photo.ts`](src/engine/photo.ts)). In the same photo 6.5% are wrong now, and the same person says the voice sounds good. It is one page, one printer and one phone. You can [try the photo yourself](https://sampler.amplify.app/hear#print).
 
 ## What came before
 

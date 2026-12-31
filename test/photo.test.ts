@@ -67,6 +67,17 @@ describe('reading a picture of cloth', () => {
     for (let i = 0; i < 792 * 398 * 3; i++) data[((i / 3) | 0) * 4 + (i % 3)] = (i % 2 ? packed[i >> 1] & 15 : packed[i >> 1] >> 4) * 17
     expect(wrong(SAMPLES.findIndex((s) => s.id === 'paris'), { width: 792, height: 398, data })).toBeLessThan(0.02)
   })
+  // The first page on paper: printed at home in black ink, taken with a phone under a lamp. 1200 by 900, 16 grays.
+  test('a real printed page', () => {
+    const at = (f: string) => gunzipSync(readFileSync(new URL(`./fixtures/${f}.gz`, import.meta.url)))
+    const [packed, want] = [at('print'), at('print-cells')]
+    const data = new Uint8ClampedArray(1200 * 900 * 4).fill(255)
+    for (let i = 0; i < 1200 * 900; i++) data.fill((i % 2 ? packed[i >> 1] >> 4 : packed[i >> 1] & 15) * 17, i * 4, i * 4 + 3)
+    const got = readPiece(readPhoto({ width: 1200, height: 900, data }).piece)
+    expect(got.cols).toBe(120)
+    // It was 28% before the reader took off the shine of the lamp. The whole photo gives 7%, this small one 11%.
+    expect(got.cells.reduce((n, v, k) => n + (v !== want[k] ? 1 : 0), 0) / want.length).toBeLessThan(0.13)
+  })
   test('says so when there is no piece in the picture', () => {
     const blank: Picture = { width: 400, height: 300, data: new Uint8ClampedArray(400 * 300 * 4).fill(200) }
     expect(() => readPhoto(blank)).toThrow(PhotoError)

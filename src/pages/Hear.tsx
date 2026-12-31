@@ -21,6 +21,7 @@ interface Photo {
 }
 
 const TRY = [
+  { src: '/photos/print.jpg', name: 'A real page, on paper' },
   { src: '/photos/flat.jpg', name: 'Lying flat' },
   { src: '/photos/rumpled.jpg', name: 'Rumpled, in poor light' },
   { src: '/photos/mistakes.jpg', name: 'Sewn with mistakes' },
@@ -118,9 +119,9 @@ export function Hear() {
         ))}
       </ul>
       <p className="small">
-        These three are computer-made pictures of cloth, bent, shaded and blurred to test the reader. No sound is attached
-        to them. The only real photo we have tried so far was of a page on a computer screen. Paper and thread are still
-        to come, so if yours will not read, try another light.
+        The first is a real page, printed at home in black ink and photographed with a phone. The other three are
+        computer-made pictures of cloth, bent, shaded and blurred to test the reader. No sound is attached to any of them.
+        We have not seen a photo of real thread yet, so if your cloth will not read, try another light.
       </p>
     </div>
   )
